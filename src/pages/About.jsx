@@ -13,39 +13,45 @@ const About = () => {
 
   // מערך הנתונים של ההמלצות לטובת המעבר בגלריה
   const recommendationsData = [
-    
-  {
-    id: 0,
-    nameHe: "הרב ציון בוארון",
-    nameEn: "Rabbi Tzion Boaron",
-    descHe: 'פוסק, מקובל, חבר בית הדין הרבני הגדול לשעבר ומחבר ספר ״שו״ת שערי ציון',
-    descEn: "Posek, Kabbalist, former member of the Great Rabbinical Court, and author of 'Responsa Shaarei Tzion'",
-    image: "/images/tzion.jpg" 
-  },
-  {
-    id: 1,
-    nameHe: "הרב אורי עמוס שרקי",
-    nameEn: "Rabbi Uri Amos Sherki",
-    descHe: 'יו"ר ברית עולם, ר"מ בישיבת מכון מאיר ורב קהילת "בית יהודה"',
-    descEn: 'Chairman of Brit Olam, Ram at Machon Meir Yeshiva, and Rabbi of the "Beit Yehuda" Community',
-    image: "/images/sherki.jpg" 
-  },
-  {
-    id: 2,
-    nameHe: "הרב חיים רבי והרב זבדיה כהן",
-    nameEn: "Rabbi Chaim Rebi & Rabbi Zevdia Cohen",
-    descHe: 'הרב רבי הוא נשיא מוסדות עטרת חכמים והרב כהן הוא הרב הראשי וראב״ד העיר תל אביב יפו',
-    descEn: "Rabbi Rebi is the President of Ateret Chachamim Institutions, and Rabbi Cohen is the Chief Rabbi and Head of the Rabbinical Court of Tel Aviv-Yafo",
-    image: "/images/rebi.jpg" 
-  }
-  ,
+    {
+      id: 0,
+      nameHe: "הרב ציון בוארון",
+      nameEn: "Rabbi Tzion Boaron",
+      descHe: 'פוסק, מקובל, חבר בית הדין הרבני הגדול לשעבר ומחבר ספר ״שו״ת שערי ציון״',
+      descEn: "Posek, Kabbalist, former member of the Great Rabbinical Court, and author of 'Responsa Shaarei Tzion'",
+      image: "/images/tzion.jpg"
+    },
+    {
+      id: 1,
+      nameHe: "הרב מאיר אליהו",
+      nameEn: "Rabbi Meir Elyahu",
+      descHe: 'מורה הוראה, דרשן ומחבר סדרת ספרי ״מרכבות ארגמן״',
+      descEn: "Halachic authority, lecturer, and author of the 'Merkavot Argaman' book series",
+      image: "/images/meir.jpg"
+    },
+    {
+      id: 2,
+      nameHe: "הרב אורי עמוס שרקי",
+      nameEn: "Rabbi Uri Amos Sherki",
+      descHe: 'יו"ר ברית עולם, ר"מ בישיבת מכון מאיר ורב קהילת "בית יהודה"',
+      descEn: 'Chairman of Brit Olam, Ram at Machon Meir Yeshiva, and Rabbi of the "Beit Yehuda" Community',
+      image: "/images/sherki.jpg"
+    },
     {
       id: 3,
+      nameHe: "הרב חיים רבי והרב זבדיה כהן",
+      nameEn: "Rabbi Chaim Rebi & Rabbi Zevdia Cohen",
+      descHe: 'הרב רבי הוא נשיא מוסדות עטרת חכמים והרב כהן הוא הרב הראשי וראב״ד העיר תל אביב יפו',
+      descEn: "Rabbi Rebi is the President of Ateret Chachamim Institutions, and Rabbi Cohen is the Chief Rabbi and Head of the Rabbinical Court of Tel Aviv-Yafo",
+      image: "/images/rebi.jpg"
+    },
+    {
+      id: 4,
       nameHe: "הרב מתתיה שרים",
       nameEn: "Rabbi Matitya Shrem",
       descHe: 'ראש ישיבת "תורה והוראה" ונאמן הקדשות הרשב"י במירון',
       descEn: 'Head of "Torah VeHora\'ah" Yeshiva and Trustee of Rashbi Endowments in Meron',
-      image: "/images/mati.jpg" 
+      image: "/images/mati.jpg"
     }
   ];
 
