@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import PageTitle from '../../components/PageTitle';
 import Breadcrumbs from '../../components/encyclopedia/Breadcrumbs';
 import LoadingState from '../../components/encyclopedia/LoadingState';
 import FamilyTree from '../../components/encyclopedia/FamilyTree';
@@ -137,7 +138,7 @@ const EncyclopediaPerson = () => {
 
       <main className="home-main">
         <section className="home-hero encyc-hero" style={{ paddingBottom: '1.5rem' }}>
-          <h1 dir={textDir(name)}>{name}</h1>
+          <PageTitle dir={textDir(name)}>{name}</PageTitle>
           <Breadcrumbs categories={data.ancestors} current={name} />
         </section>
 

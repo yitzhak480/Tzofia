@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import toast from 'react-hot-toast';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import PageTitle from '../../components/PageTitle';
 import AdminLogin from './AdminLogin';
 import AdminCategories from './AdminCategories';
 import AdminChecklist from './AdminChecklist';
@@ -50,7 +51,7 @@ const AdminPage = () => {
       <Header />
 
       <main className="admin-container admin-wide">
-        <h1 className="admin-main-title">ניהול לומדות האילן</h1>
+        <PageTitle className="admin-main-title">ניהול לומדות האילן</PageTitle>
 
         {!token ? (
           <AdminLogin onLogin={handleLogin} />

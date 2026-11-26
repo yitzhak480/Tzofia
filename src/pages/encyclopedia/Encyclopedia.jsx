@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import PageTitle from '../../components/PageTitle';
 import CategoryCard from '../../components/encyclopedia/CategoryCard';
 import PersonCard from '../../components/encyclopedia/PersonCard';
 import LoadingState from '../../components/encyclopedia/LoadingState';
@@ -55,7 +56,7 @@ const Encyclopedia = () => {
 
       <main className="home-main">
         <section className="home-hero encyc-hero" style={{ paddingBottom: '2rem' }}>
-          <h1>{he ? 'לומדות האילן' : 'Tree Learning Guides'}</h1>
+          <PageTitle>{he ? 'לומדות האילן' : 'Tree Learning Guides'}</PageTitle>
           <p>
             {he
               ? 'הכירו את הדמויות המופיעות באילנות שלנו. בחרו קבוצה כדי להתחיל, או חפשו דמות לפי שם.'

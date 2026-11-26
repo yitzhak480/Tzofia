@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { CartContext } from '../context/context';
 import Header from '../components/Header'; // ודא שהנתיב הזה נכון לפי מבנה התיקיות שלך!
+import PageTitle from '../components/PageTitle';
 
 const Accessibility = () => {
   const { lang } = useContext(CartContext);
@@ -13,9 +14,9 @@ const Accessibility = () => {
       <Header />
 
       <main className="accessibility-page">
-        <h1 className="page-title">
+        <PageTitle className="page-title">
           {lang === 'he' ? 'הצהרת נגישות' : 'Accessibility Statement'}
-        </h1>
+        </PageTitle>
         
         <div className="accessibility-content">
           {lang === 'he' ? (

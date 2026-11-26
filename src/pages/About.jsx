@@ -1,6 +1,7 @@
 import React, { useContext, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import PageTitle from "../components/PageTitle";
 import { CartContext } from "../context/context";
 import { FaChevronRight, FaChevronLeft, FaTimes } from "react-icons/fa";
 
@@ -80,9 +81,9 @@ const About = () => {
       <Header title={lang === "he" ? "אודותינו" : "About Us"} />
 
       <main className="about-page-container">
-        <h1 className="about-main-title">
+        <PageTitle className="about-main-title">
           {lang === "he" ? "אודותינו" : "About Us"}
-        </h1>
+        </PageTitle>
 
         <section className="about-history-section">
           {/* שורה 1: טקסט מימין, תמונה משמאל (בעברית) */}

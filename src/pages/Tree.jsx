@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import PictureCard from "../components/PictureCard";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
+import PageTitle from "../components/PageTitle";
 import { CartContext } from '../context/context';
 
 const Tree = () => {
@@ -21,7 +22,7 @@ const Tree = () => {
       <main className="home-main">
         {/* אזור הפתיח של הדף */}
         <section className="home-hero" style={{ paddingBottom: '2rem' }}>
-          <h1>{lang === 'he' ? 'אילנות היוחסין שלנו' : 'Our Family Trees'}</h1>
+          <PageTitle>{lang === 'he' ? 'אילנות היוחסין שלנו' : 'Our Family Trees'}</PageTitle>
           <p>
             {lang === 'he' 
               ? 'בחרו את התקופה ההיסטורית שברצונכם לחקור. כל אילן יוחסין הוא תוצר של מחקר מעמיק, שנועד לפרוס בפניכם את תמונת הדורות המלאה.'

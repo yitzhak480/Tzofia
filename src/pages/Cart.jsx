@@ -1,6 +1,7 @@
 import React, { useContext, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import PageTitle from "../components/PageTitle";
 import { CartContext } from "../context/context";
 import { FaTrash } from "react-icons/fa"; 
 import toast from "react-hot-toast"; 
@@ -91,9 +92,9 @@ const Cart = () => {
       <Header title={lang === "he" ? "עגלת קניות" : "Shopping Cart"} />
 
       <main className="cart-page-container">
-        <h1 className="cart-heading">
+        <PageTitle className="cart-heading">
           {lang === "he" ? "עגלת הקניות שלי" : "My Shopping Cart"}
-        </h1>
+        </PageTitle>
 
         {cartItems.length === 0 ? (
           <div style={{ textAlign: "center", fontSize: "1.5rem", marginTop: "3rem", fontFamily: "'Frank Ruhl Libre', serif" }}>

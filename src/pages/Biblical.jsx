@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import PageTitle from "../components/PageTitle";
 import toast from 'react-hot-toast';
 import {
   FaScroll,
@@ -124,7 +125,7 @@ const { t, lang, addToCart } = useContext(CartContext);
 
       <main className="product-page-container">
         <header className="product-page-header">
-          <h1 className="main-product-title long-title">{t?.tree_title}</h1>
+          <PageTitle className="main-product-title long-title">{t?.tree_title}</PageTitle>
           <div className="title-separator"></div>
         </header>
 

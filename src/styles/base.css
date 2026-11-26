@@ -99,11 +99,22 @@ h1, .page-title, .main-product-title {
   max-width: 95%; 
   
   line-height: 1.4;
+  text-wrap: balance;
   word-break: break-word;
   overflow-wrap: break-word;
   
   position: relative;
   z-index: 5;
+}
+
+.page-title-line {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .page-title-line {
+    display: inline;
+  }
 }
 
 /* --- התאמות למסכים בינוניים וקטנים /* =========================================
@@ -124,7 +135,7 @@ h1, .page-title, .main-product-title {
 /* --- קלאס מיוחד לכותרות ארוכות שמתפצלות לשתי שורות (דפי העצים) --- */
 .long-title {
   margin-top: -7.5rem; /* משיכה כפולה כדי לפצות על השורה השנייה */
-  max-width: 75%; /* ההגבלה שגורמת לשורה להישבר בצורה יפה לפני הקצוות */
+  max-width: 92%;
 }
 /* --- התאמות למסכים קטנים --- */
 @media (max-width: 1024px) {

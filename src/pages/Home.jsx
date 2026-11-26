@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { Helmet } from "react-helmet-async";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
+import PageTitle from "../components/PageTitle";
 import PictureCard from "../components/PictureCard";
 import { CartContext } from '../context/context';
 
@@ -22,7 +23,7 @@ const Home = () => {
         
         {/* אזור הפתיח */}
         <section className="home-hero">
-          <h1>{lang === 'he' ? 'ברוכים הבאים לצופיה ארט' : 'Welcome to Tzofia Art'}</h1>
+          <PageTitle>{lang === 'he' ? 'ברוכים הבאים לצופיה ארט' : 'Welcome to Tzofia Art'}</PageTitle>
           <p>
             {lang === 'he' 
               ? 'מזמינים אתכם לצלול אל מעמקי ההיסטוריה היהודית דרך אילנות יוחסין ויזואליים. כאן תוכלו לחקור את השורשים שלנו, להכיר את הדמויות המרכזיות לאורך הדורות, ולהביא את ההיסטוריה אליכם הביתה.'

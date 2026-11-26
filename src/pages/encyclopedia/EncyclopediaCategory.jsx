@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import PageTitle from '../../components/PageTitle';
 import CategoryCard from '../../components/encyclopedia/CategoryCard';
 import PersonCard from '../../components/encyclopedia/PersonCard';
 import Breadcrumbs from '../../components/encyclopedia/Breadcrumbs';
@@ -42,7 +43,7 @@ const EncyclopediaCategory = () => {
         ) : (
           <>
             <section className="home-hero encyc-hero" style={{ paddingBottom: '2rem' }}>
-              <h1>{name}</h1>
+              <PageTitle>{name}</PageTitle>
               <Breadcrumbs categories={data.ancestors} current={name} />
               {description && <p>{description}</p>}
             </section>
