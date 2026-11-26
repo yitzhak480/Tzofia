@@ -1,14 +1,15 @@
 import React, { useContext } from 'react';
 import { CartContext } from '../context/context';
 import { Link, useLocation } from 'react-router-dom';
-import { FaShoppingCart, FaGlobe, FaHome } from 'react-icons/fa'; // הוספנו את אייקון הבית
+import { FaShoppingCart, FaGlobe, FaHome, FaMoon, FaSun } from 'react-icons/fa';
 
 const Header = () => {
-  const { toggleLanguage, lang, cartItems } = useContext(CartContext);
+  const { toggleLanguage, lang, theme, toggleTheme, cartItems } = useContext(CartContext);
   const totalItemsInCart = cartItems.reduce((total, item) => total + item.quantity, 0);
   
   // מביא לנו את הנתיב הנוכחי שהלקוח נמצא בו
   const location = useLocation();
+  const isDark = theme === 'dark';
 
   return (
     <header className="biblical-header">
@@ -20,6 +21,26 @@ const Header = () => {
           <FaGlobe className="tool-icon" />
           {/* שינינו מ-HE ל-עב */}
           <span className="tool-text">{lang === 'he' ? 'EN' : 'עב'}</span>
+        </button>
+
+        {/* כפתור מצב כהה / בהיר */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="square-tool-btn theme-toggle-btn"
+          aria-pressed={isDark}
+          title={
+            isDark
+              ? (lang === 'he' ? 'עבור למצב בהיר' : 'Switch to Light Mode')
+              : (lang === 'he' ? 'עבור למצב כהה' : 'Switch to Dark Mode')
+          }
+        >
+          {isDark ? <FaSun className="tool-icon" /> : <FaMoon className="tool-icon" />}
+          <span className="tool-text">
+            {isDark
+              ? (lang === 'he' ? 'בהיר' : 'Light')
+              : (lang === 'he' ? 'כהה' : 'Dark')}
+          </span>
         </button>
 
         {/* כפתור עגלה - מופיע רק אם אנחנו *לא* בדף העגלה */}

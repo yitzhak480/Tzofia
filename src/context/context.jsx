@@ -12,6 +12,15 @@ export const CartProvider = ({ children }) => {
       return 'he';
     }
   });
+
+  // The chosen theme (light/dark scroll) is remembered across refreshes.
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('tzofia_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   
   const [cartItems, setCartItems] = useState(() => {
     const savedCart = localStorage.getItem("tzofia_cart");
@@ -22,6 +31,10 @@ export const CartProvider = ({ children }) => {
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === 'he' ? 'en' : 'he'));
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   useEffect(() => {
@@ -36,6 +49,15 @@ export const CartProvider = ({ children }) => {
     }
     document.documentElement.lang = lang;
   }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('tzofia_theme', theme);
+    } catch {
+      // private browsing: the theme just isn't remembered
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const addToCart = (product, quantity, price) => {
     setCartItems(prevItems => {
@@ -64,7 +86,10 @@ export const CartProvider = ({ children }) => {
     <CartContext.Provider value={{ 
         lang, 
         setLang, 
-        toggleLanguage, 
+        toggleLanguage,
+        theme,
+        setTheme,
+        toggleTheme,
         t,
         cartItems,      
         addToCart,      

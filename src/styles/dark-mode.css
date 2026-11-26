@@ -1,0 +1,560 @@
+/* =========================================
+   מצב כהה בסגנון מגילה עתיקה לאור נרות (Candlelit Scroll Dark Mode)
+   ========================================= */
+
+/* מעבר חלק בין מצב בהיר למצב כהה */
+body,
+.biblical-footer,
+.biblical-card,
+.encyc-article,
+.encyc-infobox,
+.accessibility-content,
+.cart-card,
+.cart-summary,
+.checkout-form-container,
+.main-poster-frame,
+.thumb-frame,
+.framed-history-image,
+.recommendation-image-wrapper,
+.team-image-wrapper {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* התאמה למובייל כדי ש-4 כפתורי הדר ייכנסו בנוחות בשורה אחת */
+@media (max-width: 768px) {
+  .header-tools {
+    gap: 0.45rem !important;
+    flex-wrap: wrap;
+  }
+
+  .square-tool-btn {
+    width: 64px;
+    height: 64px;
+    margin: 0 2px !important;
+  }
+
+  .square-tool-btn .tool-icon {
+    font-size: 1.55rem;
+  }
+
+  .square-tool-btn .tool-text {
+    font-size: 0.85rem;
+  }
+}
+
+/* =========================================
+   משתני הצבע של המגילה הכהה
+   ========================================= */
+:root[data-theme="dark"] {
+  --color-parchment: #1e1812;       /* קלף עתיק כהה וחמים (חום-אספרסו רך) */
+  --color-parchment-dark: #15100c;  /* שולי מגילה כהים יותר */
+  --color-ink: #efe2c6;             /* דיו בהיר בגוון קלף-שנהב חמים */
+  --color-gold: #d4ae62;            /* זהב עתיק מואר */
+  --color-terracotta: #d97762;      /* חמרה/בורדו חמים וקריא */
+  --scroll-surface: #272017;        /* משטח כרטיסים ומאמרים */
+  --scroll-surface-alt: #31281d;    /* משטח פנימי / ריחוף */
+  --scroll-input: #19140f;          /* שדות קלט */
+  --scroll-muted: #c2b090;          /* טקסט משני חמים */
+  --scroll-border-gold: rgba(212, 174, 98, 0.55);
+  color-scheme: dark;
+}
+
+/* רקע המגילה עם תאורת נר עדינה מלמעלה ושוליים מוצללים */
+[data-theme="dark"] body {
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 174, 98, 0.11) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(8, 5, 3, 0.55) 0%, transparent 72%),
+    linear-gradient(to bottom, rgba(212, 174, 98, 0.04), rgba(0, 0, 0, 0.25));
+  background-attachment: fixed;
+}
+
+/* הלוגו (SVG שחור) הופך לזהב-שנהב חמים כמו חותמת על קלף כהה */
+[data-theme="dark"] .header-logo,
+[data-theme="dark"] .site-splash-logo {
+  filter: invert(87%) sepia(24%) saturate(380%) hue-rotate(355deg) brightness(98%) contrast(92%);
+}
+
+/* מסך הפתיחה */
+[data-theme="dark"] .site-splash {
+  background-color: var(--color-parchment);
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(212, 174, 98, 0.12) 0%, transparent 60%),
+    linear-gradient(to bottom, rgba(212, 174, 98, 0.04), rgba(0, 0, 0, 0.3));
+}
+
+/* כפתורי הכלים בהדר: חותמות ברונזה-קלף עם מסגרת זהב */
+[data-theme="dark"] .square-tool-btn {
+  background-color: #2b2218;
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 174, 98, 0.18);
+}
+
+[data-theme="dark"] .square-tool-btn:hover {
+  background-color: var(--color-gold);
+  border-color: #efd291;
+  color: #1c1610;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .cart-badge {
+  background-color: #b5483a;
+  border-color: #1e1812;
+  color: #fff;
+}
+
+/* פוטר */
+[data-theme="dark"] .biblical-footer {
+  background-color: #17120d;
+  border-top-color: var(--color-gold);
+}
+
+[data-theme="dark"] .biblical-footer::before {
+  background-color: rgba(212, 174, 98, 0.45);
+}
+
+/* =========================================
+   דף הבית וכרטיסיות התמונה
+   ========================================= */
+[data-theme="dark"] .home-hero p {
+  color: var(--scroll-muted);
+}
+
+[data-theme="dark"] .picture-card {
+  background: linear-gradient(to bottom, #2f261b, #201911);
+  border-color: var(--color-gold);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .picture-card:hover {
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="dark"] .picture-card-img {
+  box-shadow:
+    0 0 0 1px var(--color-gold),
+    0 0 0 5px #2a2117,
+    0 0 0 6px rgba(212, 174, 98, 0.32);
+}
+
+/* =========================================
+   שורת חיפוש וכרטיסי דמויות
+   ========================================= */
+[data-theme="dark"] .gallery-toolbar {
+  background-color: rgba(41, 33, 24, 0.8);
+  border-color: var(--scroll-border-gold);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .search-input {
+  background-color: var(--scroll-input);
+  border-color: var(--scroll-border-gold);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .search-input::placeholder {
+  color: #9e8d71;
+}
+
+[data-theme="dark"] .search-input:focus {
+  background-color: #241d15;
+  border-color: var(--color-gold);
+  box-shadow: 0 4px 12px rgba(212, 174, 98, 0.18);
+}
+
+[data-theme="dark"] .filter-btn.active {
+  background-color: rgba(217, 119, 98, 0.12);
+}
+
+[data-theme="dark"] .biblical-card {
+  background-color: var(--scroll-surface);
+  border-color: rgba(212, 174, 98, 0.68);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .biblical-card:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .wiki-learn-more-btn {
+  background-color: #963b2c;
+  border-color: rgba(212, 174, 98, 0.65);
+  color: #fdf6e7;
+}
+
+[data-theme="dark"] .wiki-learn-more-btn:hover {
+  background-color: #b04837;
+  border-color: var(--color-gold);
+}
+
+/* =========================================
+   עמודי המוצר (אילנות)
+   ========================================= */
+[data-theme="dark"] .main-poster-frame {
+  background-color: #2a2218;
+  border-color: var(--color-gold);
+  outline-color: rgba(212, 174, 98, 0.62);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .thumb-frame {
+  background-color: #2a2218;
+  border-color: rgba(212, 174, 98, 0.65);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .thumb-frame:hover {
+  border-color: #f0d594;
+}
+
+[data-theme="dark"] .product-sources p {
+  color: rgba(239, 226, 198, 0.78);
+}
+
+[data-theme="dark"] .purchase-row {
+  background-color: rgba(43, 35, 25, 0.82);
+  border-color: var(--color-gold);
+}
+
+[data-theme="dark"] .quantity-controls {
+  background-color: var(--scroll-input);
+  border-color: var(--color-gold);
+}
+
+[data-theme="dark"] .add-to-cart-btn {
+  background-color: var(--color-gold);
+  color: #1c1610;
+  border: 1px solid #eccf8c;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .add-to-cart-btn:hover {
+  background-color: #b5483a;
+  border-color: var(--color-gold);
+  color: #fdfbf7;
+}
+
+[data-theme="dark"] .secure-checkout {
+  color: var(--scroll-muted);
+}
+
+/* =========================================
+   עגלת קניות וטופס הזמנה
+   ========================================= */
+[data-theme="dark"] .cart-card {
+  background-color: rgba(41, 33, 24, 0.82);
+  border-color: var(--scroll-border-gold);
+}
+
+[data-theme="dark"] .cart-card:hover {
+  background-color: rgba(53, 43, 31, 0.92);
+}
+
+[data-theme="dark"] .cart-summary {
+  background-color: rgba(38, 30, 21, 0.88);
+  border-top-color: rgba(212, 174, 98, 0.72);
+}
+
+[data-theme="dark"] .checkout-button {
+  background-color: var(--color-gold);
+  color: #1c1610;
+  border-color: #eccf8c;
+  font-weight: bold;
+}
+
+[data-theme="dark"] .checkout-button:hover {
+  background-color: #b5483a;
+  border-color: var(--color-gold);
+  color: #fdfbf7;
+}
+
+[data-theme="dark"] .checkout-form-container {
+  background-color: rgba(41, 33, 24, 0.85);
+  border-color: var(--color-gold);
+}
+
+[data-theme="dark"] .checkout-form input,
+[data-theme="dark"] .checkout-form textarea {
+  background-color: var(--scroll-input);
+  border-color: rgba(212, 174, 98, 0.45);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .submit-order-btn {
+  background-color: var(--color-gold);
+  color: #1c1610;
+  font-weight: bold;
+}
+
+[data-theme="dark"] .cancel-btn {
+  border-color: var(--scroll-border-gold);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .cancel-btn:hover {
+  background-color: rgba(212, 174, 98, 0.12);
+}
+
+/* =========================================
+   עמוד אודות (סיפור, צוות והמלצות רבנים)
+   ========================================= */
+[data-theme="dark"] .framed-history-image,
+[data-theme="dark"] .team-image-wrapper,
+[data-theme="dark"] .recommendation-image-wrapper {
+  background-color: #2b2218;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="dark"] .useful-link:hover {
+  color: #efd291;
+  border-bottom-color: #efd291;
+}
+
+/* =========================================
+   הצהרת נגישות
+   ========================================= */
+[data-theme="dark"] .accessibility-content {
+  background-color: rgba(41, 33, 24, 0.84);
+  border-color: var(--color-gold);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================
+   לומדות האילן (האנציקלופדיה)
+   ========================================= */
+[data-theme="dark"] .encyc-breadcrumbs,
+[data-theme="dark"] .encyc-status-note,
+[data-theme="dark"] .encyc-caption,
+[data-theme="dark"] .encyc-lang-note,
+[data-theme="dark"] .encyc-infobox td small,
+[data-theme="dark"] .encyc-family-label,
+[data-theme="dark"] .encyc-succession-label {
+  color: var(--scroll-muted);
+}
+
+[data-theme="dark"] .encyc-article {
+  background-color: var(--scroll-surface);
+  border-color: rgba(212, 174, 98, 0.68);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme="dark"] .encyc-link {
+  border-bottom-color: rgba(217, 119, 98, 0.5);
+}
+
+[data-theme="dark"] .encyc-infobox {
+  background: var(--scroll-surface-alt);
+  border-color: var(--color-gold);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .encyc-infobox-title {
+  background: #17120d;
+  color: var(--color-gold);
+  border-bottom: 1px solid rgba(212, 174, 98, 0.45);
+}
+
+[data-theme="dark"] .encyc-infobox-titles {
+  color: var(--color-ink);
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .encyc-infobox th {
+  background: rgba(212, 174, 98, 0.11);
+}
+
+[data-theme="dark"] .encyc-content blockquote {
+  background-color: rgba(212, 174, 98, 0.09);
+}
+
+[data-theme="dark"] .encyc-in-tree-card .encyc-tree,
+[data-theme="dark"] .encyc-in-tree-card .encyc-zoom {
+  outline-color: rgba(212, 174, 98, 0.65);
+}
+
+[data-theme="dark"] .encyc-zoom {
+  background: #1a150f;
+}
+
+[data-theme="dark"] .encyc-tree-ring {
+  border-color: #8e3b30;
+}
+
+[data-theme="dark"] .encyc-chip {
+  background: var(--scroll-surface-alt);
+  border-color: var(--scroll-border-gold);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .encyc-chip.is-link {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta);
+}
+
+[data-theme="dark"] .encyc-chip.is-link:hover,
+[data-theme="dark"] .encyc-chip-self,
+[data-theme="dark"] .encyc-muvhak {
+  background: #b5483a;
+  border-color: var(--color-terracotta);
+  color: #fff;
+}
+
+[data-theme="dark"] .encyc-person-card:hover .encyc-card-btn {
+  background-color: #b04837;
+  border-color: var(--color-gold);
+}
+
+/* =========================================
+   דף הניהול (אדמין)
+   ========================================= */
+[data-theme="dark"] .admin-card {
+  background: var(--scroll-surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .admin-form input,
+[data-theme="dark"] .admin-form textarea,
+[data-theme="dark"] .admin-form select,
+[data-theme="dark"] .admin-filters input,
+[data-theme="dark"] .admin-filters select,
+[data-theme="dark"] .admin-tags,
+[data-theme="dark"] .admin-cat-picker,
+[data-theme="dark"] .admin-icon-picker,
+[data-theme="dark"] .admin-rte,
+[data-theme="dark"] .admin-suggest {
+  background-color: var(--scroll-input);
+  border-color: rgba(212, 174, 98, 0.4);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .admin-btn {
+  background: var(--scroll-surface-alt);
+  color: var(--color-ink);
+  border-color: var(--scroll-border-gold);
+}
+
+[data-theme="dark"] .admin-btn:hover:not(:disabled) {
+  background: var(--color-gold);
+  color: #1c1610;
+}
+
+[data-theme="dark"] .admin-btn-danger {
+  color: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+}
+
+[data-theme="dark"] .admin-btn-danger:hover:not(:disabled) {
+  background: #b5483a;
+  color: #fff;
+}
+
+[data-theme="dark"] .admin-icon-btn {
+  border-color: rgba(212, 174, 98, 0.45);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .admin-save-bar,
+[data-theme="dark"] .admin-reorder-bar,
+[data-theme="dark"] .admin-spot,
+[data-theme="dark"] .admin-color-drawer,
+[data-theme="dark"] .admin-bulk-colors,
+[data-theme="dark"] .admin-checklist-group,
+[data-theme="dark"] .atable-scroll {
+  background: #231c15;
+  border-color: rgba(212, 174, 98, 0.45);
+}
+
+[data-theme="dark"] .admin-rte-toolbar,
+[data-theme="dark"] .admin-image-empty,
+[data-theme="dark"] .admin-icon-option,
+[data-theme="dark"] .admin-color-option {
+  background: #2d241a;
+  border-color: rgba(212, 174, 98, 0.35);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .admin-rte-btn:hover,
+[data-theme="dark"] .admin-suggest button:hover,
+[data-theme="dark"] .admin-color-option.is-selected,
+[data-theme="dark"] .admin-icon-option.is-selected {
+  background: #3a2f22;
+}
+
+[data-theme="dark"] .admin-rte-btn.is-active {
+  background: var(--color-gold);
+  color: #1c1610;
+}
+
+[data-theme="dark"] .admin-tag {
+  background: #17120d;
+  color: var(--color-gold);
+  border: 1px solid rgba(212, 174, 98, 0.45);
+}
+
+[data-theme="dark"] .admin-cat-option {
+  border-bottom-color: rgba(212, 174, 98, 0.18);
+}
+
+[data-theme="dark"] .admin-notice,
+[data-theme="dark"] .admin-ask {
+  background: rgba(212, 174, 98, 0.14);
+  border-color: rgba(212, 174, 98, 0.45);
+}
+
+[data-theme="dark"] .admin-hint,
+[data-theme="dark"] .admin-muted,
+[data-theme="dark"] .admin-optional,
+[data-theme="dark"] .admin-english-toggle,
+[data-theme="dark"] .admin-password-eye,
+[data-theme="dark"] .admin-link-list-title,
+[data-theme="dark"] .admin-checklist-group h3 small,
+[data-theme="dark"] .admin-checklist-kind h4 small,
+[data-theme="dark"] .admin-checklist-kind li.is-done span,
+[data-theme="dark"] .admin-checklist-sub,
+[data-theme="dark"] .atable-num,
+[data-theme="dark"] .atable-name small,
+[data-theme="dark"] .atable-plain,
+[data-theme="dark"] .atable-years,
+[data-theme="dark"] .atable-before small,
+[data-theme="dark"] .loading-text {
+  color: var(--scroll-muted);
+}
+
+[data-theme="dark"] .admin-error {
+  color: #f28b82;
+}
+
+[data-theme="dark"] .admin-warning,
+[data-theme="dark"] .admin-badge-empty {
+  color: #e8c266;
+}
+
+[data-theme="dark"] .admin-link-status {
+  color: #81c784;
+}
+
+[data-theme="dark"] .atable th {
+  background: #15100c;
+  color: var(--color-gold);
+}
+
+[data-theme="dark"] .atable tbody tr:nth-child(even) td {
+  background: rgba(212, 174, 98, 0.06);
+}
+
+[data-theme="dark"] .atable tbody tr:hover td {
+  background: rgba(212, 174, 98, 0.14);
+}
+
+[data-theme="dark"] .atable tbody tr.atable-gen td,
+[data-theme="dark"] .atable tbody tr.atable-gen:nth-child(even) td,
+[data-theme="dark"] .atable tbody tr.atable-gen:hover td {
+  background: #8e3b30;
+  color: #fff;
+}
+
+[data-theme="dark"] .atable-empty {
+  color: #6e604c;
+}
