@@ -223,11 +223,17 @@ transform: translate(-20px, 35px);
   box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 
-.square-tool-btn:hover {
-  background-color: var(--color-ink, #2c241b); 
-  color: var(--color-gold, #c5a059); 
-  transform: translateY(-3px); 
-  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+@media (hover: hover) and (pointer: fine) {
+  .square-tool-btn:hover {
+    background-color: var(--color-ink, #2c241b); 
+    color: var(--color-gold, #c5a059); 
+    transform: translateY(-3px); 
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+  }
+}
+
+.square-tool-btn:active {
+  transform: scale(0.95);
 }
 
 .tool-icon {

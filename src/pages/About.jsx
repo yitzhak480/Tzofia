@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageTitle from "../components/PageTitle";
@@ -16,30 +16,6 @@ const About = () => {
   const recommendationsData = [
     {
       id: 0,
-      nameHe: "הרב ציון בוארון",
-      nameEn: "Rabbi Tzion Boaron",
-      descHe: 'פוסק, מקובל, חבר בית הדין הרבני הגדול לשעבר ומחבר ספר ״שו״ת שערי ציון״',
-      descEn: "Posek, Kabbalist, former member of the Great Rabbinical Court, and author of 'Responsa Shaarei Tzion'",
-      image: "/images/tzion.jpg"
-    },
-    {
-      id: 1,
-      nameHe: "הרב מאיר אליהו",
-      nameEn: "Rabbi Meir Elyahu",
-      descHe: 'מורה הוראה, דרשן ומחבר סדרת ספרי ״מרכבות ארגמן״',
-      descEn: "Halachic authority, lecturer, and author of the 'Merkavot Argaman' book series",
-      image: "/images/meir.jpg"
-    },
-    {
-      id: 2,
-      nameHe: "הרב אורי עמוס שרקי",
-      nameEn: "Rabbi Uri Amos Sherki",
-      descHe: 'יו"ר ברית עולם, ר"מ בישיבת מכון מאיר ורב קהילת "בית יהודה"',
-      descEn: 'Chairman of Brit Olam, Ram at Machon Meir Yeshiva, and Rabbi of the "Beit Yehuda" Community',
-      image: "/images/sherki.jpg"
-    },
-    {
-      id: 3,
       nameHe: "הרב חיים רבי והרב זבדיה כהן",
       nameEn: "Rabbi Chaim Rebi & Rabbi Zevdia Cohen",
       descHe: 'הרב רבי הוא נשיא מוסדות עטרת חכמים והרב כהן הוא הרב הראשי וראב״ד העיר תל אביב יפו',
@@ -47,7 +23,40 @@ const About = () => {
       image: "/images/rebi.jpg"
     },
     {
+      id: 1,
+      featured: true,
+      nameHe: "הרב דוד יוסף",
+      nameEn: "Rabbi David Yosef",
+      descHe: "הראשון לציון, הרב הראשי לישראל ונשיא בית הדין הרבני הגדול",
+      descEn: "The Rishon Lezion, Chief Rabbi of Israel, President of the Great Rabbinical Court",
+      image: "/images/rishon.jpg"
+    },
+    {
+      id: 2,
+      nameHe: "הרב ציון בוארון",
+      nameEn: "Rabbi Tzion Boaron",
+      descHe: 'פוסק, מקובל, חבר בית הדין הרבני הגדול לשעבר ומחבר ספר ״שו״ת שערי ציון״',
+      descEn: "Posek, Kabbalist, former member of the Great Rabbinical Court, and author of 'Responsa Shaarei Tzion'",
+      image: "/images/tzion.jpg"
+    },
+    {
+      id: 3,
+      nameHe: "הרב אורי עמוס שרקי",
+      nameEn: "Rabbi Uri Amos Sherki",
+      descHe: 'יו"ר ברית עולם, ר"מ בישיבת מכון מאיר ורב קהילת "בית יהודה"',
+      descEn: 'Chairman of Brit Olam, Ram at Machon Meir Yeshiva, and Rabbi of the "Beit Yehuda" Community',
+      image: "/images/sherki.jpg"
+    },
+    {
       id: 4,
+      nameHe: "הרב מאיר אליהו",
+      nameEn: "Rabbi Meir Elyahu",
+      descHe: 'מורה הוראה, דרשן ומחבר סדרת ספרי ״מרכבות ארגמן״',
+      descEn: "Halachic authority, lecturer, and author of the 'Merkavot Argaman' book series",
+      image: "/images/meir.jpg"
+    },
+    {
+      id: 5,
       nameHe: "הרב מתתיה שרים",
       nameEn: "Rabbi Matitya Shrem",
       descHe: 'ראש ישיבת "תורה והוראה" ונאמן הקדשות הרשב"י במירון',
@@ -75,6 +84,35 @@ const About = () => {
     e.stopPropagation();
     setCurrentImageIndex((prev) => (prev - 1 + recommendationsData.length) % recommendationsData.length);
   };
+
+  // ניווט במקלדת בתוך הגלריה הקופצת (חצים ימינה/שמאלה ו-Escape לסגירה)
+  const totalRecommendations = recommendationsData.length;
+  useEffect(() => {
+    if (!lightboxOpen) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setCurrentImageIndex((prev) =>
+          lang === "he"
+            ? (prev + 1) % totalRecommendations
+            : (prev - 1 + totalRecommendations) % totalRecommendations
+        );
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setCurrentImageIndex((prev) =>
+          lang === "he"
+            ? (prev - 1 + totalRecommendations) % totalRecommendations
+            : (prev + 1) % totalRecommendations
+        );
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, lang, totalRecommendations]);
 
   return (
     <div className="page-wrapper" dir={lang === "he" ? "rtl" : "ltr"}>
@@ -189,8 +227,8 @@ const About = () => {
               </p>
               <p>
                 {lang === "he"
-                  ? "באילן זה ישנן למעלה מ-600 דמויות, והוא האילן היחיד שמציג גם את גדולי האמוראים, הסבוראים והגאונים, ואפילו את מלכי הכוזרים. עם הוצאת אילן זה, זכינו לקבל ברכות והמלצות על שני האילנות מגדולי ישראל, בהם הרב ציון בוארון, הרב חיים רבי, הרב זבדיה כהן והרב אורי שרקי (ראו בהמשך)."
-                  : "This tree contains over 600 figures and is the only family tree that displays the great Amoraim, Savoraim, and Geonim, and even the Khazar kings. Upon publishing this tree, we were also blessed to receive recommendations for both trees from Rabbi Tzion Boaron, Rabbi Chaim Rabi, Rabbi Zvedia Cohen, and Rabbi Uri Sherki (see below)."}
+                  ? "באילן זה ישנן למעלה מ-600 דמויות, והוא האילן היחיד שמציג גם את גדולי האמוראים, הסבוראים והגאונים, ואפילו את מלכי הכוזרים. עם הוצאת אילן זה, זכינו לקבל ברכות והמלצות על שני האילנות מגדולי ישראל, ובהם הראשון לציון, הרב דוד יוסף (ראו בהמשך)."
+                  : "This tree contains over 600 figures and is the only family tree that displays the great Amoraim, Savoraim, and Geonim, and even the Khazar kings. Upon publishing this tree, we were also blessed to receive blessings and recommendations for both trees from Gedolei Yisrael, including the Rishon Lezion, Rabbi David Yosef (see below)."}
               </p>
             </div>
             <div className="history-image-wrapper">
@@ -319,7 +357,10 @@ const About = () => {
 
           <div className="recommendations-grid">
             {recommendationsData.map((rec, index) => (
-              <div className="recommendation-card" key={rec.id}>
+              <div
+                className={`recommendation-card${rec.featured ? " recommendation-card-featured" : ""}`}
+                key={rec.id}
+              >
                 <div className="recommendation-header">
                   <h3>{lang === "he" ? rec.nameHe : rec.nameEn}</h3>
                   <p>{lang === "he" ? rec.descHe : rec.descEn}</p>

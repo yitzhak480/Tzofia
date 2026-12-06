@@ -92,11 +92,13 @@ body,
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 174, 98, 0.18);
 }
 
-[data-theme="dark"] .square-tool-btn:hover {
-  background-color: var(--color-gold);
-  border-color: #efd291;
-  color: #1c1610;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .square-tool-btn:hover {
+    background-color: var(--color-gold);
+    border-color: #efd291;
+    color: #1c1610;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  }
 }
 
 [data-theme="dark"] .cart-badge {

@@ -120,7 +120,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  font-family: 'Assistant', sans-serif;
+  font-family: var(--font-main, 'Frank Ruhl Libre', serif);
 }
 
 .team-image-wrapper {
@@ -234,7 +234,7 @@
   color: var(--color-ink);
 }
 .recommendation-header p {
-  font-family: 'Assistant', sans-serif;
+  font-family: var(--font-main, 'Frank Ruhl Libre', serif);
   font-size: 1.05rem;
   line-height: 1.4;
   color: var(--color-ink);
@@ -255,24 +255,7 @@
   transition: transform 0.3s ease; /* אנימציה קטנה במעבר עכבר */
 }
 
-/* התאמה למסכים גדולים (כמו מסך 24 אינץ' ומעלה - 5 בשורה אחת) */
-@media (min-width: 1680px) {
-  .recommendations-section {
-    width: min(95vw, 1880px);
-    margin-left: calc(50% - min(47.5vw, 940px));
-    margin-right: calc(50% - min(47.5vw, 940px));
-  }
-
-  .recommendations-grid {
-    gap: 2rem;
-  }
-
-  .recommendation-card {
-    flex: 0 0 calc((100% - 8rem - 1px) / 5);
-  }
-}
-
-/* התאמה למסכי טאבלט (2 שורות של 2 ו-1 ממורכז למטה) */
+/* התאמה למסכי טאבלט (3 שורות של 2) */
 @media (max-width: 1024px) {
   .recommendations-grid {
     gap: 3rem;
@@ -283,7 +266,7 @@
   }
 }
 
-/* התאמה למובייל (מציג 1 בשורה - נשאר זהה) */
+/* התאמה למובייל (מציג 1 בשורה - מכתב הראשון לציון מופיע ראשון) */
 @media (max-width: 768px) {
   .recommendations-grid {
     gap: 3.5rem;
@@ -291,6 +274,10 @@
 
   .recommendation-card {
     flex: 0 0 100%;
+  }
+
+  .recommendation-card-featured {
+    order: -1;
   }
 
   .recommendation-header p {
@@ -308,7 +295,9 @@
 
 .recommendation-image {
   width: 100%;
-  height: auto;
+  aspect-ratio: 210 / 297; /* יחס A4 אחיד לכל המכתבים כך שכל המסגרות יהיו בדיוק באותו גובה */
+  object-fit: contain;
+  background-color: #fff;
   display: block; /* מונע רווחים מיותרים בתחתית התמונה */
 }
 
