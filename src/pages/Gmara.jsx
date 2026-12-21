@@ -122,14 +122,14 @@ const Gmara = () => {
       <Header title={t?.gmara_title} />
 
       <main className="product-page-container">
-        <header className="product-page-header">
+        <header className="product-page-header" data-chaim-target="product-header">
       <PageTitle className="main-product-title long-title">{t?.gmara_title}</PageTitle>
           <div className="title-separator"></div>
         </header>
 
         <div className="product-split-layout">
           <div className="product-gallery">
-            <div className="main-poster-frame" onClick={() => openLightbox(0)}>
+            <div className="main-poster-frame" data-chaim-target="product-main-poster" onClick={() => openLightbox(0)}>
               <img
                 src={images[0]}
                 alt="אילן יוחסין מתקופת המשנה - תמונה ראשית"
@@ -137,7 +137,7 @@ const Gmara = () => {
               />
             </div>
 
-            <div className="thumbnails-column">
+            <div className="thumbnails-column" data-chaim-target="product-thumbs">
               <div className="thumb-frame" onClick={() => openLightbox(1)}>
                 <img
                   src={images[1]}
@@ -163,7 +163,7 @@ const Gmara = () => {
           </div>
 
           <div className="product-content">
-            <div className="product-info-top">
+            <div className="product-info-top" data-chaim-target="product-info">
               <div className="product-description">
                 {/* תוקן למשיכת התיאור של הגמרא */}
                 <p className="desc-he">{t?.gmara_desc}</p>
@@ -187,7 +187,7 @@ const Gmara = () => {
               </div>
             </div>
 
-            <div className="ecommerce-section">
+            <div className="ecommerce-section" data-chaim-target="product-purchase">
               <div className="purchase-row">
                 <div className="product-price-tag">₪{basePrice * quantity}</div>
 

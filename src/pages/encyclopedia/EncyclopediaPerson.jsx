@@ -137,14 +137,16 @@ const EncyclopediaPerson = () => {
       <Header />
 
       <main className="home-main">
-        <section className="home-hero encyc-hero" style={{ paddingBottom: '1.5rem' }}>
+        <section className="home-hero encyc-hero" data-chaim-target="person-hero" style={{ paddingBottom: '1.5rem' }}>
           <PageTitle dir={textDir(name)}>{name}</PageTitle>
-          <Breadcrumbs categories={data.ancestors} current={name} />
+          <div data-chaim-target="encyc-breadcrumbs">
+            <Breadcrumbs categories={data.ancestors} current={name} />
+          </div>
         </section>
 
         <article className={`encyc-article encyc-person ${hasInfobox ? '' : 'no-infobox'}`}>
           {hasInfobox && (
-            <aside className="encyc-infobox">
+            <aside className="encyc-infobox" data-chaim-target="person-infobox">
               <div className="encyc-infobox-title" dir={textDir(name)}>
                 {name}
                 {titles.length > 0 && <span className="encyc-infobox-titles">{titles.join(' · ')}</span>}
@@ -175,16 +177,21 @@ const EncyclopediaPerson = () => {
           {articleHtml ? (
             <div
               className="encyc-content"
+              data-chaim-target="person-article"
               dir={hebrewOnly ? 'rtl' : undefined}
               lang={hebrewOnly ? 'he' : undefined}
               dangerouslySetInnerHTML={{ __html: articleHtml }}
             />
           ) : (
-            cardSummary(person, lang) && <p className="encyc-content" dir={textDir(cardSummary(person, lang))}>{cardSummary(person, lang)}</p>
+            cardSummary(person, lang) && (
+              <p className="encyc-content" data-chaim-target="person-article" dir={textDir(cardSummary(person, lang))}>
+                {cardSummary(person, lang)}
+              </p>
+            )
           )}
 
           {spots.length > 0 && (
-            <section className="encyc-section">
+            <section className="encyc-section" data-chaim-target="person-in-tree">
               <h2 className="encyc-section-title">{he ? `${name} באילן היוחסין שלנו` : `${name} in Our Family Tree`}</h2>
               {spots.map((s) => (
                 <div key={s.tree.id} className="encyc-in-tree">
@@ -202,14 +209,14 @@ const EncyclopediaPerson = () => {
           )}
 
           {((!isPlace && family.relations.length > 0) || hasRoles) && (
-            <section className="encyc-section">
+            <section className="encyc-section" data-chaim-target="person-family-tree">
               <h2 className="encyc-section-title">{familyTitle(family, lang)}</h2>
               <FamilyTree person={family} name={name} />
             </section>
           )}
 
           {related.length > 0 && (
-            <section className="encyc-section">
+            <section className="encyc-section" data-chaim-target="person-related">
               <h2 className="encyc-section-title">{he ? 'ערכים קשורים' : 'Related Entries'}</h2>
               <div className="encyc-family-row">
                 {related.map((r, i) =>

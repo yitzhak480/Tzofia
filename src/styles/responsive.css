@@ -5,28 +5,46 @@
    RESPONSIVE DESIGN (התאמה למסכים משתנים)
    ========================================= */
 
-/* 1. מסכים בינוניים וטאבלטים (עד 1050px) - סידור 
-/* 1. מסכים בינוניים וטאבלטים (עד 1050px) - סידור ההדר */
-@media (max-width: 1050px) {
+/* 1. מסכים בינוניים, חצי-מסך וטאבלטים (עד 1200px) - סידור ההדר בטור ללא התנגשות עם הכותרת */
+@media (max-width: 1200px) {
   .biblical-header {
     height: auto;
     min-height: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 2rem;
-    gap: 1.5rem;
+    padding: 1.5rem 1.5rem 0.75rem;
+    gap: 1.25rem;
+  }
+
+  .logo-link {
+    order: 1;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
   }
 
   .header-logo {
     position: static;
-    height: 130px;
+    height: 125px;
     margin: 0;
-    order: 1; /* הפקודה ששמה את הלוגו למעלה! */
+  }
+
+  .header-tools {
+    order: 2;
+    transform: none !important;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    gap: 1rem;
   }
 
   .home-hero {
-    padding-top: 1.5rem;
+    padding-top: 1rem;
+  }
+
+  .product-page-container {
+    margin-top: 1.5rem;
   }
 }
 

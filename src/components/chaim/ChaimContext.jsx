@@ -29,6 +29,7 @@ export const ChaimProvider = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
   const [isFirstTimeWardrobe, setIsFirstTimeWardrobe] = useState(false);
+  const [wardrobeOpenedFromTour, setWardrobeOpenedFromTour] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [isFactOpen, setIsFactOpen] = useState(false);
   // Reserved for Step 4 unread session fact indicator on ChaimHeaderButton
@@ -49,12 +50,14 @@ export const ChaimProvider = ({ children }) => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
   }, []);
 
   const openMenu = useCallback(() => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
     setIsMenuOpen(true);
   }, []);
@@ -66,6 +69,7 @@ export const ChaimProvider = ({ children }) => {
   const toggleMenu = useCallback(() => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
     setIsMenuOpen((prev) => !prev);
   }, []);
@@ -74,18 +78,21 @@ export const ChaimProvider = ({ children }) => {
     setIsMenuOpen(false);
     setIsFactOpen(false);
     setIsFirstTimeWardrobe(Boolean(options?.firstTime));
+    setWardrobeOpenedFromTour(Boolean(options?.fromTour));
     setIsWardrobeOpen(true);
   }, []);
 
   const closeWardrobe = useCallback(() => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
   }, []);
 
   const openFact = useCallback(() => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
     setIsFactOpen(true);
   }, []);
 
@@ -93,6 +100,7 @@ export const ChaimProvider = ({ children }) => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
     setIsTourActive(true);
   }, []);
@@ -120,6 +128,7 @@ export const ChaimProvider = ({ children }) => {
       isWardrobeOpen,
       setIsWardrobeOpen,
       isFirstTimeWardrobe,
+      wardrobeOpenedFromTour,
       isTourActive,
       setIsTourActive,
       isFactOpen,
@@ -144,6 +153,7 @@ export const ChaimProvider = ({ children }) => {
       isMenuOpen,
       isWardrobeOpen,
       isFirstTimeWardrobe,
+      wardrobeOpenedFromTour,
       isTourActive,
       isFactOpen,
       hasUnreadFact,

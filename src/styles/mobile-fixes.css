@@ -26,11 +26,20 @@
     margin: 0 !important;
   }
 
-  /* תופס את הכפתורים עצמם למקרה שהם אלה שמרחפים */
+  /* שומר על position: relative כדי שבועת ספירת העגלה תישאר צמודה לכפתור העגלה */
   .square-tool-btn {
-    position: static !important;
+    position: relative !important;
     transform: none !important;
     margin: 0 5px !important;
+    overflow: visible;
+  }
+
+  .cart-badge {
+    top: -7px;
+    right: -7px;
+    width: 22px;
+    height: 22px;
+    font-size: 0.76rem;
   }
 
   .logo-link {

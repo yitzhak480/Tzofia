@@ -14,6 +14,7 @@ const ChaimWardrobeModal = () => {
     hasChosenOutfit,
     isWardrobeOpen,
     isFirstTimeWardrobe,
+    wardrobeOpenedFromTour,
     selectOutfit,
     closeWardrobe,
     openMenu,
@@ -103,22 +104,16 @@ const ChaimWardrobeModal = () => {
             </span>
             <div className="chaim-wardrobe-heading">
               <h2 id="chaim-wardrobe-title" className="chaim-wardrobe-title">
-                {isFirstTimeWardrobe
-                  ? isHe
-                    ? 'שלום! אני חיים — בחרו את הלבוש שלי'
-                    : "Hi! I'm Chaim — Pick My Outfit"
-                  : isHe
-                    ? 'ארון הבגדים של חיים'
-                    : "Chaim's Wardrobe"}
+                {isHe ? 'התקופה של חיים' : "Chaim's Era"}
               </h2>
               <p className="chaim-wardrobe-subtitle">
                 {isFirstTimeWardrobe
                   ? isHe
-                    ? 'בחרו באיזו תקופה היסטורית אלבש כשנסייר יחד באתר (תמיד אפשר להחליף).'
-                    : 'Choose which historical era I should wear while guiding you (you can change anytime).'
+                    ? 'שלום! אני חיים — בחרו מאיזו תקופה היסטורית אלווה אתכם היום (תמיד אפשר להחליף).'
+                    : "Hi! I'm Chaim — choose which historical era I should wear while guiding you (you can switch anytime)."
                   : isHe
-                    ? 'לחצו על כל תקופה כדי להחליף את הלבוש של חיים מיד.'
-                    : 'Click any era to dress Chaim right away.'}
+                    ? 'בחרו תקופה היסטורית וחיים יתעדכן מיד.'
+                    : 'Choose any historical era to update Chaim right away.'}
               </p>
             </div>
           </div>
@@ -138,7 +133,7 @@ const ChaimWardrobeModal = () => {
           <div
             className="chaim-wardrobe-grid"
             role="group"
-            aria-label={isHe ? 'בחירת לבוש לחיים' : "Choose Chaim's outfit"}
+            aria-label={isHe ? 'בחירת תקופה לחיים' : "Choose Chaim's era"}
           >
             {chaimOutfits.map((outfit) => {
               const isSelected =
@@ -184,8 +179,8 @@ const ChaimWardrobeModal = () => {
                 </span>
                 <span className="chaim-wardrobe-status-text">
                   {isHe
-                    ? `חיים מוכן בלבוש ${currentOutfit.name.he}. מה תרצו לעשות עכשיו?`
-                    : `Chaim is ready in ${currentOutfit.name.en}. What would you like to do next?`}
+                    ? `חיים מוכן מתקופת ${currentOutfit.name.he}. מה תרצו לעשות עכשיו?`
+                    : `Chaim is ready from ${currentOutfit.name.en}. What would you like to do next?`}
                 </span>
               </div>
               <div className="chaim-wardrobe-actions">
@@ -216,8 +211,8 @@ const ChaimWardrobeModal = () => {
             <div className="chaim-wardrobe-footer-row">
               <span className="chaim-wardrobe-hint">
                 {isHe
-                  ? 'לחצו על תלבושת מהרשימה למעלה כדי לבחור'
-                  : 'Tap any outfit above to choose'}
+                  ? 'לחצו על תקופה מהרשימה למעלה כדי לבחור'
+                  : 'Tap any era above to choose'}
               </span>
               <button
                 type="button"
@@ -227,12 +222,29 @@ const ChaimWardrobeModal = () => {
                 {isHe ? 'אולי אחר כך' : 'Maybe later'}
               </button>
             </div>
+          ) : wardrobeOpenedFromTour ? (
+            <div className="chaim-wardrobe-footer-row">
+              <span className="chaim-wardrobe-hint">
+                {isHe
+                  ? `תקופה נבחרת: ${currentOutfit.name.he}`
+                  : `Selected era: ${currentOutfit.name.en}`}
+              </span>
+              <div className="chaim-wardrobe-actions">
+                <button
+                  type="button"
+                  className="chaim-btn chaim-btn--primary"
+                  onClick={handleClose}
+                >
+                  {isHe ? 'חזור לסיור' : 'Back to Tour'}
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="chaim-wardrobe-footer-row">
               <span className="chaim-wardrobe-hint">
                 {isHe
-                  ? `לבוש נבחר: ${currentOutfit.name.he}`
-                  : `Selected outfit: ${currentOutfit.name.en}`}
+                  ? `תקופה נבחרת: ${currentOutfit.name.he}`
+                  : `Selected era: ${currentOutfit.name.en}`}
               </span>
               <div className="chaim-wardrobe-actions">
                 <button

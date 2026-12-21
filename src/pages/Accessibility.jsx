@@ -13,7 +13,7 @@ const Accessibility = () => {
       {/* הנה ההדר עם הלוגו והכפתורים! */}
       <Header />
 
-      <main className="accessibility-page">
+      <main className="accessibility-page" data-chaim-target="accessibility-content">
         <PageTitle className="page-title">
           {lang === 'he' ? 'הצהרת נגישות' : 'Accessibility Statement'}
         </PageTitle>

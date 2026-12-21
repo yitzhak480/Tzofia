@@ -15,10 +15,15 @@ const Header = () => {
   return (
     <header className="biblical-header">
       
-      <div className="header-tools">
+      <div className="header-tools" data-chaim-target="header-tools">
         
         {/* כפתור שפה (תמיד מופיע, יהיה הכי שמאלי) */}
-        <button onClick={toggleLanguage} className="square-tool-btn" title={lang === 'he' ? 'Change to English' : 'החלף לעברית'}>
+        <button
+          onClick={toggleLanguage}
+          className="square-tool-btn"
+          data-chaim-target="header-lang"
+          title={lang === 'he' ? 'Change to English' : 'החלף לעברית'}
+        >
           <FaGlobe className="tool-icon" />
           {/* שינינו מ-HE ל-עב */}
           <span className="tool-text">{lang === 'he' ? 'EN' : 'עב'}</span>
@@ -29,6 +34,7 @@ const Header = () => {
           type="button"
           onClick={toggleTheme}
           className="square-tool-btn theme-toggle-btn"
+          data-chaim-target="header-theme"
           aria-pressed={isDark}
           title={
             isDark
@@ -46,7 +52,7 @@ const Header = () => {
 
         {/* כפתור עגלה - מופיע רק אם אנחנו *לא* בדף העגלה */}
         {location.pathname !== '/cart' && (
-          <Link to="/cart" className="square-tool-btn cart-link-btn" title={lang === 'he' ? 'עגלת קניות' : 'Shopping Cart'}>
+          <Link to="/cart" className="square-tool-btn cart-link-btn" data-chaim-target="header-cart" title={lang === 'he' ? 'עגלת קניות' : 'Shopping Cart'}>
             <FaShoppingCart className="tool-icon" />
             <span className="tool-text">{lang === 'he' ? 'סל' : 'Cart'}</span>
             {totalItemsInCart > 0 && (
@@ -57,7 +63,7 @@ const Header = () => {
 
         {/* כפתור בית - מופיע רק אם אנחנו *לא* בדף הבית */}
         {location.pathname !== '/' && (
-          <Link to="/" className="square-tool-btn" title={lang === 'he' ? 'דף הבית' : 'Home'}>
+          <Link to="/" className="square-tool-btn" data-chaim-target="header-home" title={lang === 'he' ? 'דף הבית' : 'Home'}>
             <FaHome className="tool-icon" />
             <span className="tool-text">{lang === 'he' ? 'בית' : 'Home'}</span>
           </Link>
@@ -68,7 +74,7 @@ const Header = () => {
 
       </div>
 
-      <Link to="/" className="logo-link">
+      <Link to="/" className="logo-link" data-chaim-target="header-logo">
         <img src="/images/Asset 5.svg" alt="Tzofia Art Logo" className="header-logo" />
       </Link>
       

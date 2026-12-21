@@ -92,19 +92,21 @@ const Cart = () => {
       <Header title={lang === "he" ? "עגלת קניות" : "Shopping Cart"} />
 
       <main className="cart-page-container">
-        <PageTitle className="cart-heading">
-          {lang === "he" ? "עגלת הקניות שלי" : "My Shopping Cart"}
-        </PageTitle>
+        <div data-chaim-target="cart-heading">
+          <PageTitle className="cart-heading">
+            {lang === "he" ? "עגלת הקניות שלי" : "My Shopping Cart"}
+          </PageTitle>
+        </div>
 
         {cartItems.length === 0 ? (
-          <div style={{ textAlign: "center", fontSize: "1.5rem", marginTop: "3rem", fontFamily: "'Frank Ruhl Libre', serif" }}>
+          <div data-chaim-target="cart-empty" style={{ textAlign: "center", fontSize: "1.5rem", marginTop: "3rem", fontFamily: "'Frank Ruhl Libre', serif" }}>
             <p>{lang === "he" ? "העגלה שלך ריקה כרגע." : "Your cart is currently empty."}</p>
           </div>
         ) : (
           <>
             {!showForm ? (
               <>
-                <div className="cart-items-list">
+                <div className="cart-items-list" data-chaim-target="cart-items">
                   {cartItems.map((item) => (
                     <div className="cart-card" key={item.id}>
                       <div className="cart-card-image">
@@ -132,7 +134,7 @@ const Cart = () => {
                   ))}
                 </div>
 
-                <div className="cart-summary">
+                <div className="cart-summary" data-chaim-target="cart-summary">
                   <div className="summary-row">
                     <span>{lang === "he" ? "סך הכל:" : "Total:"}</span>
                     <span className="total-price">₪{totalPrice}</span>
@@ -143,7 +145,7 @@ const Cart = () => {
                 </div>
               </>
             ) : (
-              <div className="checkout-form-container">
+              <div className="checkout-form-container" data-chaim-target="cart-checkout-form">
                 <p className="checkout-notice">
                   {lang === "he" 
                     ? "מכיוון שהפוסטרים שלנו מטופלים אישית, אנו נוודא את פרטי ההזמנה ונחזור אליך בהקדם לאישור ותשלום (פייפאל / מזומן / פייבוקס)"

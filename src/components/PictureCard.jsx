@@ -7,8 +7,8 @@ import { textDir } from './encyclopedia/personFormat';
 // the title (in gold, with a small ◆) and the text sit on a soft shade at the
 // bottom. Give it an image, or children for the picture area (e.g. CardBack).
 // shape="poster" keeps the tall shape of the tree posters.
-const PictureCard = ({ to, image, alt = '', title, text, cta, shape, children }) => (
-  <Link to={to} className={`picture-card ${shape === 'poster' ? 'picture-card-poster' : ''} ${image ? '' : 'picture-card-art'}`}>
+const PictureCard = ({ to, image, alt = '', title, text, cta, shape, children, ...rest }) => (
+  <Link to={to} className={`picture-card ${shape === 'poster' ? 'picture-card-poster' : ''} ${image ? '' : 'picture-card-art'}`} {...rest}>
     <div className="picture-card-img">
       {image ? <img src={image} alt={alt} /> : children}
     </div>

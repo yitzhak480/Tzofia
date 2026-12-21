@@ -21,7 +21,7 @@ const Tree = () => {
 
       <main className="home-main">
         {/* אזור הפתיח של הדף */}
-        <section className="home-hero" style={{ paddingBottom: '2rem' }}>
+        <section className="home-hero" data-chaim-target="tree-hero" style={{ paddingBottom: '2rem' }}>
           <PageTitle>{lang === 'he' ? 'אילנות היוחסין שלנו' : 'Our Family Trees'}</PageTitle>
           <p>
             {lang === 'he' 
@@ -35,6 +35,7 @@ const Tree = () => {
           {/* כרך 1: תקופת המקרא */}
           <PictureCard
             to="/Biblical" shape="poster" image="/images/torah-tree.jpg" alt="אילן יוחסין תנ״ך"
+            data-chaim-target="tree-card-torah"
             title={lang === 'he' ? 'חלק ראשון: מאדם לתנאים' : 'Volume 1: From Adam to the Tanaim'}
             text={lang === 'he'
               ? 'מאדם וחווה דרך תקופת האבות, יציאת מצרים, שלטון המלכים וחורבן בית ראשון ושני ועד לימי חתימת המשנה.'
@@ -44,6 +45,7 @@ const Tree = () => {
           {/* כרך 2: משנה וגאונים */}
           <PictureCard
             to="/Gmara" shape="poster" image="/images/talmud-tree.jpg" alt="אילן יוחסין משנה וגאונים"
+            data-chaim-target="tree-card-talmud"
             title={lang === 'he' ? 'חלק שני: אמוראים לגאונים' : 'Volume 2: Mishna to Geonim'}
             text={lang === 'he'
               ? 'הדורות שעיצבו את התורה שבעל פה. מאחרוני התנאים, דרך האמוראים בבבל ובארץ ישראל, ועד תקופת הגאונים.'

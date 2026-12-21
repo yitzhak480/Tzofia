@@ -42,20 +42,22 @@ const EncyclopediaCategory = () => {
           <LoadingState loading={loading} error={error} />
         ) : (
           <>
-            <section className="home-hero encyc-hero" style={{ paddingBottom: '2rem' }}>
+            <section className="home-hero encyc-hero" data-chaim-target="encyc-cat-hero" style={{ paddingBottom: '2rem' }}>
               <PageTitle>{name}</PageTitle>
-              <Breadcrumbs categories={data.ancestors} current={name} />
+              <div data-chaim-target="encyc-breadcrumbs">
+                <Breadcrumbs categories={data.ancestors} current={name} />
+              </div>
               {description && <p>{description}</p>}
             </section>
 
             {data.children.length > 0 && (
-              <section className="picture-cards">
+              <section className="picture-cards" data-chaim-target="encyc-subcategories">
                 {data.children.map((c) => <CategoryCard key={c._id} category={c} />)}
               </section>
             )}
 
             {data.people.length > 0 && (
-              <div className="gallery-grid encyc-bottom-space">
+              <div className="gallery-grid encyc-bottom-space" data-chaim-target="encyc-people-grid">
                 {sortPeople(data.people, data.category, lang).map((p) => <PersonCard key={p._id} person={p} category={data.category} />)}
               </div>
             )}

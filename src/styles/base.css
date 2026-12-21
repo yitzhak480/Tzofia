@@ -117,46 +117,34 @@ h1, .page-title, .main-product-title {
   }
 }
 
-/* --- התאמות למסכים בינוניים וקטנים /* =========================================
+/* =========================================
    חומת מגן למסכים בינוניים וקטנים (חצי מסך, טאבלט, מובייל)
    ========================================= */
-@media (max-width: 1024px) {
-  h1, 
-  .page-title, 
-  .main-product-title, 
-  .long-title {
-    /* ה-important מכריח את הדפדפן לבטל את המשיכה למעלה, ולא משנה מה! */
-    margin-top: 2rem !important; 
-    max-width: 95% !important;
-    font-size: 1.8rem !important;
-  }
-}
-
-/* --- קלאס מיוחד לכותרות ארוכות שמתפצלות לשתי שורות (דפי העצים) --- */
 .long-title {
-  margin-top: -7.5rem; /* משיכה כפולה כדי לפצות על השורה השנייה */
+  margin-top: -7.5rem; /* משיכה כפולה בדסקטופ רחב כדי לפצות על השורה השנייה */
   max-width: 92%;
 }
-/* --- התאמות למסכים קטנים --- */
-@media (max-width: 1024px) {
-  h1, .page-title {
-    max-width: 85%;
-    margin-top: -4.5rem;
-    font-size: 1.9rem;
-  }
-  .long-title {
-    margin-top: -6rem; 
+
+@media (max-width: 1200px) {
+  h1,
+  .page-title,
+  .main-product-title,
+  .long-title,
+  .about-main-title {
+    /* מבטל את המשיכה השלילית למעלה ברוחב בינוני/חצי-מסך כדי שלא תהיה התנגשות עם ההדר */
+    margin-top: 0.75rem !important;
+    max-width: 95% !important;
+    font-size: 2.2rem;
   }
 }
 
 @media (max-width: 768px) {
-  h1, .page-title {
-    max-width: 95%;
-    margin-top: 1rem;
-    font-size: 1.7rem;
-  }
+  h1,
+  .page-title,
+  .main-product-title,
   .long-title {
-    margin-top: 1rem; /* במובייל מאפסים את הכל */
+    margin-top: 0.5rem !important;
+    font-size: 1.75rem !important;
   }
 }
 /* =========================================
@@ -164,6 +152,8 @@ h1, .page-title, .main-product-title {
    ========================================= */
 
 .biblical-header {
+  position: relative;
+  z-index: 30;
   display: flex;
   justify-content: space-between; 
   align-items: center; 
@@ -185,6 +175,8 @@ h1, .page-title, .main-product-title {
 /* --- אזור הכלים העליון (Header Tools) --- */
 
 .header-tools {
+  position: relative;
+  z-index: 35;
   display: flex;
   gap: 1.5rem;
 
@@ -252,6 +244,8 @@ transform: translate(-20px, 35px);
   position: absolute;
   top: -10px;
   right: -10px;
+  z-index: 2;
+  pointer-events: none;
   background-color: var(--color-terracotta, #8e3b30); 
   color: white;
   font-size: 0.85rem;

@@ -22,7 +22,7 @@ const Home = () => {
       <main className="home-main">
         
         {/* אזור הפתיח */}
-        <section className="home-hero">
+        <section className="home-hero" data-chaim-target="home-hero">
           <PageTitle>{lang === 'he' ? 'ברוכים הבאים לצופיה ארט' : 'Welcome to Tzofia Art'}</PageTitle>
           <p>
             {lang === 'he' 
@@ -35,6 +35,7 @@ const Home = () => {
         <section className="picture-cards">
           <PictureCard
             to="/tree" image="/images/tilt.jpg" alt={lang === 'he' ? 'אילנות היוחסין' : 'Our family trees'}
+            data-chaim-target="home-card-trees"
             title={lang === 'he' ? 'אילנות היוחסין שלנו' : 'Our Family Trees'}
             text={lang === 'he'
               ? 'צפו בשני הכרכים המקיפים שלנו: תקופת המקרא, ותקופת המשנה והגאונים.'
@@ -42,6 +43,7 @@ const Home = () => {
           />
           <PictureCard
             to="/encyclopedia" image="/images/temple.jpg" alt={lang === 'he' ? 'לומדות האילן' : 'Tree Learning Guides'}
+            data-chaim-target="home-card-encyclopedia"
             title={lang === 'he' ? 'לומדות האילן' : 'Tree Learning Guides'}
             text={lang === 'he'
               ? 'העמיקו את הידע: הכירו את הקבוצות והדמויות המופיעות באילנות שלנו ולמדו עליהן בהרחבה.'
@@ -49,6 +51,7 @@ const Home = () => {
           />
           <PictureCard
             to="/about" image="/images/knesset.jpg" alt={lang === 'he' ? 'אודותינו' : 'About Us'}
+            data-chaim-target="home-card-about"
             title={lang === 'he' ? 'אודותינו' : 'About Us'}
             text={lang === 'he'
               ? 'קראו על החזון מאחורי Tzofia Art, על תהליך המחקר המעמיק, והכירו את הצוות שמאחורי היצירות.'

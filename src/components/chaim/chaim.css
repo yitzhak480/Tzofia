@@ -36,6 +36,7 @@
 
 .chaim-header-anchor {
   position: relative;
+  z-index: 40;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -44,11 +45,13 @@
 
 .chaim-header-btn {
   position: relative;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
+  /* Matches the full 78px sprite bounds so the entire character (head to feet) is clickable */
+  width: 78px;
+  height: 78px;
   padding: 0;
   border: none;
   border-radius: 12px;
@@ -70,9 +73,10 @@
   align-items: center;
   justify-content: center;
   /* Character occupies ~93% of sprite cell height -> 78px makes Chaim ~72px tall, matching .square-tool-btn */
-  width: 78px;
-  height: 78px;
+  width: 100%;
+  height: 100%;
   flex-shrink: 0;
+  pointer-events: none;
   transform-origin: center 90%;
   animation: chaimIdleWave 7s ease-in-out infinite;
   transition: transform 0.25s ease, filter 0.25s ease;
@@ -219,10 +223,10 @@
   color: #fff;
 }
 
-/* Keep desktop header tools balanced on medium desktop screens with 5 buttons */
-@media (max-width: 1220px) and (min-width: 769px) {
+/* Keep wide desktop header tools balanced with 5 buttons */
+@media (max-width: 1360px) and (min-width: 1201px) {
   .biblical-header .header-tools {
-    gap: 0.9rem;
+    gap: 1rem;
   }
 }
 
@@ -961,16 +965,16 @@
    ========================================================================== */
 
 @media (max-width: 768px) {
-  /* Full-height borderless Chaim matching mobile .square-tool-btn (58px) */
+  /* Full-height borderless Chaim matching mobile .square-tool-btn (58px visible height) */
   .chaim-header-btn {
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     padding: 0;
   }
 
   .chaim-header-sprite-wrap {
-    width: 62px;
-    height: 62px;
+    width: 100%;
+    height: 100%;
   }
 
   .chaim-header-badge {
@@ -1080,13 +1084,495 @@
 /* Narrow phone screens (<= 400px): keep all 5 header tools on 1 row without overflow */
 @media (max-width: 400px) {
   .chaim-header-btn {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
   }
 
   .chaim-header-sprite-wrap {
-    width: 56px;
-    height: 56px;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* ==========================================================================
+   Interactive Spotlight Tour Overlay (ChaimTourOverlay)
+   ========================================================================== */
+
+.chaim-tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  pointer-events: none;
+  font-family: "Frank Ruhl Libre", serif;
+}
+
+.chaim-tour-root *,
+.chaim-tour-root button {
+  font-family: "Frank Ruhl Libre", serif;
+}
+
+/* Blocks accidental clicks on underlying page elements during the tour */
+.chaim-tour-shield {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: transparent;
+}
+
+/* Dim overlay used for spotlight-free centered steps */
+.chaim-tour-backdrop-dim {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(18, 13, 8, 0.64);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+/* Spotlight cutout around active target element */
+.chaim-tour-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 9999px rgba(18, 13, 8, 0.66),
+    0 0 0 3px var(--color-gold, #c5a059),
+    0 0 26px rgba(197, 160, 89, 0.52);
+  transition:
+    top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+
+/* Stage: expressive Chaim + optional prop + speech bubble */
+.chaim-tour-stage {
+  position: fixed;
+  z-index: 9810;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.75rem;
+  direction: ltr;
+  max-width: calc(100vw - 32px);
+  pointer-events: auto;
+  opacity: 0;
+  transition:
+    top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+
+.chaim-tour-stage.is-positioned {
+  opacity: 1;
+}
+
+.chaim-tour-stage[data-chaim-side="right"] {
+  flex-direction: row-reverse;
+}
+
+/* Character & Props Area (Desktop: Chaim 200px, Easel 136px, Floating icon 64px) */
+.chaim-tour-figure-area {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 0.15rem;
+  pointer-events: none;
+}
+
+.chaim-tour-stage[data-chaim-side="right"] .chaim-tour-figure-area {
+  flex-direction: row-reverse;
+}
+
+.chaim-tour-character {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 8px 16px rgba(18, 12, 6, 0.45));
+  animation: chaimTourPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chaim-tour-character[data-flip="true"] .chaim-tour-character-sprite {
+  transform: scaleX(-1);
+}
+
+.chaim-tour-character-sprite {
+  display: block;
+}
+
+/* Easel props (chartTorah / chartTalmud): 136px on desktop */
+.chaim-tour-easel {
+  width: 136px;
+  height: 136px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+  margin-inline: -16px;
+  filter: drop-shadow(0 6px 14px rgba(18, 12, 6, 0.42));
+  animation: chaimTourPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chaim-tour-easel-sprite {
+  display: block;
+}
+
+/* Floating icon props (magnifier / question / lightbulb): 64px near Chaim's head */
+.chaim-tour-floating-prop {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(18, 12, 6, 0.38));
+  animation: chaimPropFloat 2.6s ease-in-out infinite;
+}
+
+.chaim-tour-character[data-flip="true"] .chaim-tour-floating-prop {
+  right: auto;
+  left: -6px;
+}
+
+@keyframes chaimTourPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chaimPropFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+/* Speech Bubble Card */
+.chaim-tour-card {
+  width: 370px;
+  max-width: calc(100vw - 250px);
+  padding: 1rem 1.15rem 1rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fcf4e0 0%, #f2e0b6 100%);
+  color: var(--color-ink, #2c241b);
+  border: 2px solid var(--color-gold, #c5a059);
+  box-shadow:
+    0 18px 42px rgba(18, 12, 6, 0.44),
+    0 0 0 1px rgba(44, 36, 27, 0.16),
+    inset 0 1px 0 rgba(255, 252, 244, 0.85);
+  animation: chaimTourPop 0.24s ease;
+}
+
+.chaim-tour-stage.has-easel .chaim-tour-card {
+  max-width: calc(100vw - 380px);
+}
+
+.chaim-tour-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.chaim-tour-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background-color: rgba(197, 160, 89, 0.26);
+  border: 1px solid rgba(197, 160, 89, 0.68);
+  color: var(--color-ink, #2c241b);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.chaim-tour-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chaim-tour-era-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 160, 89, 0.72);
+  background-color: rgba(255, 250, 238, 0.82);
+  color: var(--color-ink, #2c241b);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.chaim-tour-era-btn svg {
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+.chaim-tour-era-btn:focus-visible,
+.chaim-tour-close-btn:focus-visible {
+  outline: 2px solid var(--color-terracotta, #8e3b30);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-tour-era-btn:hover {
+    background-color: var(--color-gold, #c5a059);
+    border-color: var(--color-gold, #c5a059);
+    color: #fff;
+  }
+}
+
+.chaim-tour-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(44, 36, 27, 0.26);
+  background-color: rgba(255, 250, 238, 0.75);
+  color: var(--color-ink, #2c241b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-tour-close-btn:hover {
+    background-color: var(--color-terracotta, #8e3b30);
+    border-color: var(--color-terracotta, #8e3b30);
+    color: #fff;
+  }
+}
+
+.chaim-tour-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--color-ink, #2c241b);
+  text-align: start;
+}
+
+.chaim-tour-desc {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.52;
+  color: rgba(44, 36, 27, 0.88);
+  text-align: start;
+}
+
+.chaim-tour-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.chaim-tour-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.48rem 1rem;
+}
+
+.chaim-tour-nav-icon {
+  font-size: 0.76rem;
+}
+
+/* Dark mode Tour Overlay */
+[data-theme="dark"] .chaim-tour-spotlight {
+  box-shadow:
+    0 0 0 9999px rgba(10, 7, 4, 0.74),
+    0 0 0 3px var(--color-gold, #d4ae62),
+    0 0 28px rgba(212, 174, 98, 0.55);
+}
+
+[data-theme="dark"] .chaim-tour-character {
+  filter:
+    drop-shadow(0 0 12px rgba(239, 226, 198, 0.24))
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72));
+}
+
+[data-theme="dark"] .chaim-tour-easel {
+  filter:
+    drop-shadow(0 0 10px rgba(212, 174, 98, 0.22))
+    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.68));
+}
+
+[data-theme="dark"] .chaim-tour-card {
+  background: linear-gradient(180deg, #2d241a 0%, #201912 100%);
+  color: var(--color-ink, #efe2c6);
+  border-color: var(--color-gold, #d4ae62);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(212, 174, 98, 0.25),
+    inset 0 1px 0 rgba(212, 174, 98, 0.16);
+}
+
+[data-theme="dark"] .chaim-tour-counter {
+  background-color: rgba(212, 174, 98, 0.16);
+  border-color: rgba(212, 174, 98, 0.52);
+  color: var(--color-gold, #d4ae62);
+}
+
+[data-theme="dark"] .chaim-tour-era-btn {
+  background-color: #2b2218;
+  border-color: rgba(212, 174, 98, 0.52);
+  color: var(--color-gold, #d4ae62);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-tour-era-btn:hover {
+    background-color: var(--color-gold, #d4ae62);
+    border-color: #efd291;
+    color: #1c1610;
+  }
+}
+
+[data-theme="dark"] .chaim-tour-close-btn {
+  background-color: #2a2117;
+  border-color: rgba(212, 174, 98, 0.45);
+  color: var(--color-gold, #d4ae62);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-tour-close-btn:hover {
+    background-color: #b5483a;
+    border-color: #b5483a;
+    color: #fff;
+  }
+}
+
+[data-theme="dark"] .chaim-tour-title {
+  color: var(--color-ink, #efe2c6);
+}
+
+[data-theme="dark"] .chaim-tour-desc {
+  color: var(--scroll-muted, #c2b090);
+}
+
+/* Mobile Tour Layout (< 768px): fixed bottom dock with 120px Chaim */
+@media (max-width: 767px) {
+  .chaim-tour-stage,
+  .chaim-tour-stage[data-chaim-side="right"],
+  .chaim-tour-stage[data-chaim-side="left"] {
+    position: fixed;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100%;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .chaim-tour-figure-area,
+  .chaim-tour-stage[data-chaim-side="right"] .chaim-tour-figure-area {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-inline: 14px;
+    margin-bottom: -6px;
+    z-index: 2;
+    gap: 0.25rem;
+  }
+
+  .chaim-tour-stage[data-chaim-side="right"] .chaim-tour-figure-area {
+    justify-content: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  /* Prominent 120px Chaim anchored right above the bottom card */
+  .chaim-tour-character {
+    width: 120px;
+    height: 120px;
+  }
+
+  /* Compact props on mobile so they never crowd card text */
+  .chaim-tour-easel {
+    width: 74px;
+    height: 74px;
+    margin-bottom: 4px;
+    margin-inline: -10px;
+  }
+
+  .chaim-tour-floating-prop {
+    width: 40px;
+    height: 40px;
+    top: -4px;
+    right: -4px;
+  }
+
+  .chaim-tour-character[data-flip="true"] .chaim-tour-floating-prop {
+    right: auto;
+    left: -4px;
+  }
+
+  .chaim-tour-card,
+  .chaim-tour-stage.has-easel .chaim-tour-card {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    padding: 0.9rem 1rem calc(0.95rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 32px rgba(18, 12, 6, 0.42);
+  }
+
+  .chaim-tour-title {
+    font-size: 1.12rem;
+  }
+
+  .chaim-tour-desc {
+    font-size: 0.94rem;
+    line-height: 1.46;
+    margin-bottom: 0.78rem;
+  }
+
+  .chaim-tour-controls .chaim-tour-nav-btn {
+    flex: 1 1 auto;
+    padding: 0.52rem 0.85rem;
+    font-size: 0.95rem;
   }
 }
 
@@ -1095,7 +1581,8 @@
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .chaim-header-sprite-wrap {
+  .chaim-header-sprite-wrap,
+  .chaim-tour-floating-prop {
     animation: none !important;
   }
 
@@ -1110,7 +1597,13 @@
   .chaim-wardrobe-confirm,
   .chaim-outfit-card,
   .chaim-menu-item,
-  .chaim-btn {
+  .chaim-btn,
+  .chaim-tour-spotlight,
+  .chaim-tour-backdrop-dim,
+  .chaim-tour-stage,
+  .chaim-tour-character,
+  .chaim-tour-easel,
+  .chaim-tour-card {
     animation: none !important;
     transition: none !important;
   }

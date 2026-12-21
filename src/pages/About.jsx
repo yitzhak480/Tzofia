@@ -119,11 +119,13 @@ const About = () => {
       <Header title={lang === "he" ? "אודותינו" : "About Us"} />
 
       <main className="about-page-container">
-        <PageTitle className="about-main-title">
-          {lang === "he" ? "אודותינו" : "About Us"}
-        </PageTitle>
+        <div data-chaim-target="about-title">
+          <PageTitle className="about-main-title">
+            {lang === "he" ? "אודותינו" : "About Us"}
+          </PageTitle>
+        </div>
 
-        <section className="about-history-section">
+        <section className="about-history-section" data-chaim-target="about-history">
           {/* שורה 1: טקסט מימין, תמונה משמאל (בעברית) */}
           <div className="history-block">
             <div className="history-text-wrapper">
@@ -248,7 +250,7 @@ const About = () => {
         </section>
 
         {/* אזור הצוות */}
-        <section className="team-section">
+        <section className="team-section" data-chaim-target="about-team">
           <h2 className="team-main-title">
             {lang === "he" ? "אז מי אנחנו בעצם" : "So Who Are We Exactly?"}
           </h2>
@@ -349,7 +351,7 @@ const About = () => {
         </section>
 
         {/* אזור המלצות רבנים המעודכן עם יכולת לחיצה */}
-        <section className="recommendations-section">
+        <section className="recommendations-section" data-chaim-target="about-recommendations">
           <h2 className="recommendations-main-title">
             {lang === "he" ? "ברכות והמלצות מרבנים" : "Rabbinical Blessings and Recommendations"}
           </h2>

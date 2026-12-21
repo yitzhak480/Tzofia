@@ -124,14 +124,14 @@ const { t, lang, addToCart } = useContext(CartContext);
       <Header title={t?.tree_title} />
 
       <main className="product-page-container">
-        <header className="product-page-header">
+        <header className="product-page-header" data-chaim-target="product-header">
           <PageTitle className="main-product-title long-title">{t?.tree_title}</PageTitle>
           <div className="title-separator"></div>
         </header>
 
         <div className="product-split-layout">
           <div className="product-gallery">
-            <div className="main-poster-frame" onClick={() => openLightbox(0)}>
+            <div className="main-poster-frame" data-chaim-target="product-main-poster" onClick={() => openLightbox(0)}>
               <img
                 src={images[0]}
                 alt="אילן יוחסין תנכי - תמונה ראשית"
@@ -139,7 +139,7 @@ const { t, lang, addToCart } = useContext(CartContext);
               />
             </div>
 
-            <div className="thumbnails-column">
+            <div className="thumbnails-column" data-chaim-target="product-thumbs">
               <div className="thumb-frame" onClick={() => openLightbox(1)}>
                 <img
                   src={images[1]}
@@ -166,7 +166,7 @@ const { t, lang, addToCart } = useContext(CartContext);
      
      <div className="product-content">
             {/* חלק עליון: תיאור, מקורות ומידות */}
-            <div className="product-info-top">
+            <div className="product-info-top" data-chaim-target="product-info">
               <div className="product-description">
                 <p className="desc-he">{t?.tree_desc}</p>
               </div>
@@ -189,7 +189,7 @@ const { t, lang, addToCart } = useContext(CartContext);
             </div> {/* <--- כאן הייתה חסרה הסגירה של product-info-top! */}
 
             {/* חלק תחתון: קנייה (נדחף אוטומטית למטה) */}
-            <div className="ecommerce-section">
+            <div className="ecommerce-section" data-chaim-target="product-purchase">
               <div className="purchase-row">
                 {/* המחיר שמתעדכן אוטומטית */}
                 <div className="product-price-tag">₪{basePrice * quantity}</div>

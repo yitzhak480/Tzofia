@@ -55,7 +55,7 @@ const Encyclopedia = () => {
       <Header />
 
       <main className="home-main">
-        <section className="home-hero encyc-hero" style={{ paddingBottom: '2rem' }}>
+        <section className="home-hero encyc-hero" data-chaim-target="encyc-hero" style={{ paddingBottom: '2rem' }}>
           <PageTitle>{he ? 'לומדות האילן' : 'Tree Learning Guides'}</PageTitle>
           <p>
             {he
@@ -64,7 +64,7 @@ const Encyclopedia = () => {
           </p>
         </section>
 
-        <div className="gallery-toolbar">
+        <div className="gallery-toolbar" data-chaim-target="encyc-search">
           <div className="toolbar-top">
             <div className="search-wrapper">
               <input
@@ -86,7 +86,7 @@ const Encyclopedia = () => {
 
         {results ? (
           results.length > 0 ? (
-            <div className="gallery-grid encyc-bottom-space">
+            <div className="gallery-grid encyc-bottom-space" data-chaim-target="encyc-results">
               {results.map((p) => <PersonCard key={p._id} person={p} category={categoryOf(p)} />)}
             </div>
           ) : (
@@ -100,7 +100,7 @@ const Encyclopedia = () => {
         ) : loading || error ? (
           <LoadingState loading={loading} error={error} />
         ) : topLevel.length > 0 ? (
-          <section className="picture-cards">
+          <section className="picture-cards" data-chaim-target="encyc-categories">
             {topLevel.map((c) => <CategoryCard key={c._id} category={c} />)}
           </section>
         ) : (

@@ -17,3 +17,10 @@ export { default as ChaimProp } from './ChaimProp';
 export { default as ChaimHeaderButton } from './ChaimHeaderButton';
 export { default as ChaimMenu } from './ChaimMenu';
 export { default as ChaimWardrobeModal } from './ChaimWardrobeModal';
+export { default as ChaimTourOverlay } from './ChaimTourOverlay';
+export {
+  CHAIM_EASEL_PROPS,
+  tourStepsByRoute,
+  getTourRouteKey,
+  getTourStepsForPath,
+} from './tourSteps';

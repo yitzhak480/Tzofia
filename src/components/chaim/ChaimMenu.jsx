@@ -175,10 +175,10 @@ const ChaimMenu = ({ anchorRef }) => {
           </span>
           <span className="chaim-menu-item-text">
             <span className="chaim-menu-item-label">
-              {isHe ? 'החלף לבוש' : 'Change Outfit'}
+              {isHe ? 'החלף תקופה' : 'Switch Era'}
             </span>
             <span className="chaim-menu-item-desc">
-              {isHe ? '15 תלבושות מתקופות שונות' : '15 historical outfits to pick'}
+              {isHe ? '15 תקופות היסטוריות לבחירה' : '15 historical eras to choose from'}
             </span>
           </span>
         </button>
