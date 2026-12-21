@@ -14,6 +14,7 @@ import Gmara from './pages/Gmara';
 import About from './pages/About'; // הנה הייבוא של עמוד האודות
 import SiteSplash from './components/SiteSplash';
 import ScrollToTop from './components/ScrollToTop';
+import { ChaimProvider } from './components/chaim';
 import './App.css';
 
 // The admin page (with its text editor) loads only when someone opens /admin.
@@ -52,23 +53,25 @@ function App() {
       <SiteSplash />
       <Router>
         <ScrollToTop />
-        <MainLayout>
-          <Routes>
-            <Route path="/Biblical" element={<Biblical />} />
-            <Route path="/Gmara" element={<Gmara/>} />
-            <Route path="/admin" element={<Suspense fallback={<p className="loading-text">טוען...</p>}><AdminPage /></Suspense>} />
-            <Route path="/" element={<Home />} />
-            <Route path="/encyclopedia" element={<Encyclopedia />} />
-            <Route path="/encyclopedia/person/:slug" element={<EncyclopediaPerson />} />
-            <Route path="/encyclopedia/:slug" element={<EncyclopediaCategory />} />
-            {/* the old Gallery address now leads to the Encyclopedia */}
-            <Route path="/gallery" element={<Navigate to="/encyclopedia" replace />} />
-            <Route path="/tree" element={<Tree />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/accessibility" element={<Accessibility />} />
-            <Route path="/about" element={<About />} /> {/* והנה הנתיב עצמו! */}
-          </Routes>
-        </MainLayout>
+        <ChaimProvider>
+          <MainLayout>
+            <Routes>
+              <Route path="/Biblical" element={<Biblical />} />
+              <Route path="/Gmara" element={<Gmara/>} />
+              <Route path="/admin" element={<Suspense fallback={<p className="loading-text">טוען...</p>}><AdminPage /></Suspense>} />
+              <Route path="/" element={<Home />} />
+              <Route path="/encyclopedia" element={<Encyclopedia />} />
+              <Route path="/encyclopedia/person/:slug" element={<EncyclopediaPerson />} />
+              <Route path="/encyclopedia/:slug" element={<EncyclopediaCategory />} />
+              {/* the old Gallery address now leads to the Encyclopedia */}
+              <Route path="/gallery" element={<Navigate to="/encyclopedia" replace />} />
+              <Route path="/tree" element={<Tree />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/accessibility" element={<Accessibility />} />
+              <Route path="/about" element={<About />} /> {/* והנה הנתיב עצמו! */}
+            </Routes>
+          </MainLayout>
+        </ChaimProvider>
       </Router>
     </CartProvider>
   );

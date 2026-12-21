@@ -1,0 +1,25 @@
+/* Core pixel-art sprite rendering for Chaim (חיים) and props */
+
+.chaim-sprite,
+.chaim-prop {
+  display: inline-block;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  direction: ltr;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.chaim-sprite--pixelated,
+.chaim-prop--pixelated {
+  image-rendering: pixelated;
+}
+
+.chaim-sprite--flipped,
+.chaim-prop--flipped {
+  transform: scaleX(-1);
+}
