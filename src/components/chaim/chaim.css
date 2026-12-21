@@ -155,28 +155,20 @@
   transform: scale(0.95);
 }
 
-/* Reserved unread fact badge slot (hidden until wired in Step 4) */
+/* Unread session fact badge using the exclamation prop from props.webp */
 .chaim-header-badge {
   position: absolute;
-  top: -2px;
-  right: 2px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background-color: var(--color-terracotta, #8e3b30);
-  color: #fff;
-  border: 2px solid #fff;
-  font-family: var(--font-main, "Frank Ruhl Libre", serif);
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1;
+  top: -6px;
+  right: -4px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(44, 36, 27, 0.35));
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
   transform: scale(0);
   transition:
     opacity 0.2s ease,
@@ -184,10 +176,32 @@
     visibility 0.2s ease;
 }
 
+.chaim-header-badge-prop {
+  display: block;
+}
+
 .chaim-header-badge.is-visible {
   opacity: 1;
   visibility: visible;
   transform: scale(1);
+  animation: chaimBadgeAttention 3.2s ease-in-out infinite;
+}
+
+@keyframes chaimBadgeAttention {
+  0%,
+  72%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    transform: translateY(-4px) scale(1.12);
+  }
+  86% {
+    transform: translateY(0) scale(0.97);
+  }
+  92% {
+    transform: translateY(-2px) scale(1.06);
+  }
 }
 
 /* Dark mode header button: borderless character with soft candlelit rim glow */
@@ -218,9 +232,9 @@
 }
 
 [data-theme="dark"] .chaim-header-badge {
-  background-color: #b5483a;
-  border-color: #1e1812;
-  color: #fff;
+  filter:
+    drop-shadow(0 0 6px rgba(212, 174, 98, 0.55))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
 }
 
 /* Keep wide desktop header tools balanced with 5 buttons */
@@ -379,11 +393,53 @@
   gap: 0.1rem;
 }
 
+.chaim-menu-item-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
 .chaim-menu-item-label {
   font-size: 0.98rem;
   font-weight: 700;
   line-height: 1.2;
   color: var(--color-ink, #2c241b);
+}
+
+.chaim-menu-new-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.46rem;
+  border-radius: 999px;
+  background-color: var(--color-terracotta, #8e3b30);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(142, 59, 48, 0.25);
+}
+
+/* Highlighted "Did You Know?" item while the session fact is unread */
+.chaim-menu-item.is-unread {
+  background: linear-gradient(135deg, rgba(255, 248, 224, 0.98) 0%, rgba(235, 206, 138, 0.55) 100%);
+  border: 2px solid var(--color-gold, #c5a059);
+  box-shadow:
+    0 4px 12px rgba(197, 160, 89, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.chaim-menu-item.is-unread .chaim-menu-item-icon {
+  background-color: rgba(197, 160, 89, 0.34);
+  border-color: var(--color-gold, #c5a059);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-menu-item.is-unread:hover {
+    background: linear-gradient(135deg, #fffaf0 0%, rgba(226, 189, 108, 0.68) 100%);
+    border-color: var(--color-terracotta, #8e3b30);
+  }
 }
 
 .chaim-menu-item-desc {
@@ -445,10 +501,28 @@
   border-color: rgba(212, 174, 98, 0.42);
 }
 
+[data-theme="dark"] .chaim-menu-item.is-unread {
+  background: linear-gradient(135deg, rgba(212, 174, 98, 0.24) 0%, rgba(181, 72, 58, 0.2) 100%);
+  border: 2px solid var(--color-gold, #d4ae62);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(239, 210, 145, 0.24);
+}
+
+[data-theme="dark"] .chaim-menu-new-pill {
+  background-color: var(--color-gold, #d4ae62);
+  color: #1c1610;
+}
+
 @media (hover: hover) and (pointer: fine) {
   [data-theme="dark"] .chaim-menu-item:hover {
     background-color: rgba(212, 174, 98, 0.18);
     border-color: var(--color-gold, #d4ae62);
+  }
+
+  [data-theme="dark"] .chaim-menu-item.is-unread:hover {
+    background: linear-gradient(135deg, rgba(212, 174, 98, 0.34) 0%, rgba(181, 72, 58, 0.26) 100%);
+    border-color: #efd291;
   }
 }
 
@@ -978,11 +1052,10 @@
   }
 
   .chaim-header-badge {
-    width: 19px;
-    height: 19px;
-    top: -2px;
-    right: 0;
-    font-size: 0.7rem;
+    width: 24px;
+    height: 24px;
+    top: -5px;
+    right: -3px;
   }
 
   /* Wardrobe modal: 85dvh, sticky header & footer, 3-column scrollable grid */
@@ -1577,12 +1650,278 @@
 }
 
 /* ==========================================================================
+   Centered "Did You Know?" Fact Modal (ChaimFactModal)
+   ========================================================================== */
+
+.chaim-fact-backdrop {
+  z-index: 10060;
+}
+
+.chaim-fact-modal {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: min(88vh, 88dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fcf4e0 0%, #f1dfb4 100%);
+  color: var(--color-ink, #2c241b);
+  border: 2px solid var(--color-gold, #c5a059);
+  box-shadow:
+    0 26px 64px rgba(18, 12, 6, 0.48),
+    0 0 0 1px rgba(44, 36, 27, 0.2),
+    inset 0 1px 0 rgba(255, 253, 246, 0.85);
+  font-family: "Frank Ruhl Libre", serif;
+  animation: chaimModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chaim-fact-modal *,
+.chaim-fact-modal button {
+  font-family: "Frank Ruhl Libre", serif;
+}
+
+.chaim-fact-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 3;
+}
+
+.chaim-fact-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 2rem 1.6rem;
+}
+
+/* Large expressive Chaim (220px desktop) + glowing lightbulb prop */
+.chaim-fact-figure {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 50% 56%,
+    rgba(255, 250, 232, 0.92) 0%,
+    rgba(227, 206, 155, 0.45) 56%,
+    transparent 76%
+  );
+  filter: drop-shadow(0 8px 16px rgba(44, 36, 27, 0.22));
+}
+
+.chaim-fact-sprite {
+  display: block;
+}
+
+.chaim-fact-lightbulb {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 4px;
+  width: 68px;
+  height: 68px;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 12px rgba(242, 196, 76, 0.82))
+    drop-shadow(0 4px 10px rgba(44, 36, 27, 0.28));
+  animation: chaimLightbulbGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes chaimLightbulbGlow {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    filter:
+      drop-shadow(0 0 10px rgba(242, 196, 76, 0.72))
+      drop-shadow(0 4px 10px rgba(44, 36, 27, 0.25));
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+    filter:
+      drop-shadow(0 0 18px rgba(255, 214, 92, 0.95))
+      drop-shadow(0 6px 12px rgba(44, 36, 27, 0.3));
+  }
+}
+
+.chaim-fact-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline-end: 1.5rem;
+  text-align: start;
+  animation: chaimConfirmIn 0.24s ease;
+}
+
+.chaim-fact-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.72rem;
+  border-radius: 999px;
+  background-color: rgba(197, 160, 89, 0.28);
+  border: 1px solid rgba(197, 160, 89, 0.72);
+  color: var(--color-terracotta, #8e3b30);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 0.65rem;
+}
+
+.chaim-fact-title {
+  margin: 0 0 0.65rem;
+  font-size: 1.58rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink, #2c241b);
+  text-align: start;
+}
+
+.chaim-fact-text {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.68;
+  color: rgba(44, 36, 27, 0.9);
+  text-align: start;
+}
+
+.chaim-fact-footer {
+  flex-shrink: 0;
+  padding: 0.95rem 1.5rem;
+  background-color: rgba(227, 210, 166, 0.74);
+  border-top: 2px solid rgba(197, 160, 89, 0.55);
+}
+
+.chaim-fact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.chaim-fact-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+/* Dark mode Fact Modal */
+[data-theme="dark"] .chaim-fact-modal {
+  background: linear-gradient(180deg, #2d241a 0%, #1e1812 100%);
+  color: var(--color-ink, #efe2c6);
+  border-color: var(--color-gold, #d4ae62);
+  box-shadow:
+    0 26px 68px rgba(0, 0, 0, 0.74),
+    0 0 0 1px rgba(212, 174, 98, 0.28);
+}
+
+[data-theme="dark"] .chaim-fact-figure {
+  background: radial-gradient(
+    circle at 50% 54%,
+    rgba(239, 226, 198, 0.24) 0%,
+    rgba(212, 174, 98, 0.1) 52%,
+    transparent 74%
+  );
+  filter:
+    drop-shadow(0 0 12px rgba(212, 174, 98, 0.18))
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+}
+
+[data-theme="dark"] .chaim-fact-kicker {
+  background-color: rgba(212, 174, 98, 0.16);
+  border-color: rgba(212, 174, 98, 0.52);
+  color: var(--color-gold, #d4ae62);
+}
+
+[data-theme="dark"] .chaim-fact-title {
+  color: var(--color-ink, #efe2c6);
+}
+
+[data-theme="dark"] .chaim-fact-text {
+  color: var(--scroll-muted, #c2b090);
+}
+
+[data-theme="dark"] .chaim-fact-footer {
+  background-color: #19140f;
+  border-top-color: rgba(212, 174, 98, 0.42);
+}
+
+/* Mobile Fact Modal (< 768px): 140px Chaim cleanly stacked above fact text */
+@media (max-width: 767px) {
+  .chaim-fact-modal {
+    max-height: 86dvh;
+    border-radius: 18px;
+  }
+
+  .chaim-fact-layout {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.5rem 1.15rem 1.25rem;
+  }
+
+  .chaim-fact-figure {
+    width: 140px;
+    height: 140px;
+  }
+
+  .chaim-fact-lightbulb {
+    width: 46px;
+    height: 46px;
+    top: -6px;
+    inset-inline-end: 2px;
+  }
+
+  .chaim-fact-content {
+    width: 100%;
+    padding-inline-end: 0;
+    text-align: center;
+  }
+
+  .chaim-fact-title {
+    font-size: 1.28rem;
+    text-align: center;
+  }
+
+  .chaim-fact-text {
+    font-size: 1rem;
+    line-height: 1.58;
+    text-align: start;
+  }
+
+  .chaim-fact-footer {
+    padding: 0.8rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .chaim-fact-actions {
+    justify-content: center;
+  }
+
+  .chaim-fact-action-btn {
+    flex: 1 1 auto;
+    padding: 0.52rem 0.8rem;
+    font-size: 0.94rem;
+  }
+}
+
+/* ==========================================================================
    Reduced Motion Support
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .chaim-header-sprite-wrap,
-  .chaim-tour-floating-prop {
+  .chaim-header-badge.is-visible,
+  .chaim-tour-floating-prop,
+  .chaim-fact-lightbulb {
     animation: none !important;
   }
 
@@ -1591,10 +1930,13 @@
   .chaim-header-btn:hover .chaim-header-sprite-wrap,
   .chaim-header-sprite,
   .chaim-header-btn:hover .chaim-header-sprite,
+  .chaim-header-badge,
   .chaim-menu,
   .chaim-modal-backdrop,
   .chaim-wardrobe-modal,
   .chaim-wardrobe-confirm,
+  .chaim-fact-modal,
+  .chaim-fact-content,
   .chaim-outfit-card,
   .chaim-menu-item,
   .chaim-btn,

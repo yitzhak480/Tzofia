@@ -9,6 +9,7 @@ import AdminCategories from './AdminCategories';
 import AdminChecklist from './AdminChecklist';
 import AdminAmoraimTable from './AdminAmoraimTable';
 import AdminPeople from './AdminPeople';
+import AdminChaimFacts from './AdminChaimFacts';
 import { loadToken, makeAdminApi, saveToken } from './adminApi';
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'categories', label: 'קטגוריות' },
   { id: 'checklist', label: 'רשימת האילן' },
   { id: 'amoraim', label: 'טבלת האמוראים' },
+  { id: 'chaim-facts', label: 'עובדות של חיים' },
 ];
 
 // /admin — manage the encyclopedia. Shows the login until the admin signs in.
@@ -78,6 +80,7 @@ const AdminPage = () => {
             {tab === 'people' && <AdminPeople adminApi={adminApi} />}
             {tab === 'checklist' && <AdminChecklist adminApi={adminApi} />}
             {tab === 'amoraim' && <AdminAmoraimTable adminApi={adminApi} />}
+            {tab === 'chaim-facts' && <AdminChaimFacts adminApi={adminApi} />}
           </>
         )}
       </main>

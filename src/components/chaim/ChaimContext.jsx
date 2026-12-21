@@ -1,10 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api } from '../../api';
 import {
   CHAIM_DEFAULT_OUTFIT,
   CHAIM_OUTFIT_STORAGE_KEY,
   isValidChaimOutfit,
 } from './chaimConfig';
+import {
+  CHAIM_SEED_FACTS,
+  initSessionFact,
+  pickNextUnseenFact,
+  resolveChaimFactsPool,
+  writeSessionFactRead,
+} from './chaimFacts';
 
 export const ChaimContext = createContext(null);
 
@@ -21,10 +29,15 @@ function readStoredOutfit() {
 }
 
 export const ChaimProvider = ({ children }) => {
-  const initial = useMemo(() => readStoredOutfit(), []);
+  const initialOutfit = useMemo(() => readStoredOutfit(), []);
+  const initialFact = useMemo(() => initSessionFact(CHAIM_SEED_FACTS), []);
 
-  const [selectedOutfit, setSelectedOutfitState] = useState(initial.outfit);
-  const [hasChosenOutfit, setHasChosenOutfit] = useState(initial.hasChosen);
+  const [selectedOutfit, setSelectedOutfitState] = useState(initialOutfit.outfit);
+  const [hasChosenOutfit, setHasChosenOutfit] = useState(initialOutfit.hasChosen);
+
+  const [facts, setFacts] = useState(CHAIM_SEED_FACTS);
+  const [sessionFactId, setSessionFactId] = useState(initialFact.factId);
+  const [hasUnreadFact, setHasUnreadFact] = useState(!initialFact.isRead);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
@@ -32,8 +45,35 @@ export const ChaimProvider = ({ children }) => {
   const [wardrobeOpenedFromTour, setWardrobeOpenedFromTour] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [isFactOpen, setIsFactOpen] = useState(false);
-  // Reserved for Step 4 unread session fact indicator on ChaimHeaderButton
-  const [hasUnreadFact, setHasUnreadFact] = useState(false);
+
+  // Load facts from backend API and gracefully fall back / merge with seed facts
+  useEffect(() => {
+    let cancelled = false;
+    api('/chaim-facts')
+      .then((apiFacts) => {
+        if (cancelled) return;
+        const merged = resolveChaimFactsPool(apiFacts);
+        setFacts(merged);
+        setSessionFactId((currentId) => {
+          if (currentId && merged.some((f) => f.id === currentId)) {
+            return currentId;
+          }
+          const replacement = pickNextUnseenFact(merged);
+          return replacement?.id ?? currentId;
+        });
+      })
+      .catch(() => {
+        // Offline or backend not yet updated: keep built-in seed facts silently
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const currentFact = useMemo(() => {
+    if (!facts.length) return null;
+    return facts.find((f) => f.id === sessionFactId) ?? facts[0];
+  }, [facts, sessionFactId]);
 
   const selectOutfit = useCallback((outfitId) => {
     if (!isValidChaimOutfit(outfitId)) return;
@@ -94,7 +134,22 @@ export const ChaimProvider = ({ children }) => {
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
     setIsFactOpen(true);
+    setHasUnreadFact(false);
+    writeSessionFactRead(true);
   }, []);
+
+  const closeFact = useCallback(() => {
+    setIsFactOpen(false);
+  }, []);
+
+  const showAnotherFact = useCallback(() => {
+    const next = pickNextUnseenFact(facts, currentFact?.id ?? null);
+    if (next) {
+      setSessionFactId(next.id);
+    }
+    setHasUnreadFact(false);
+    writeSessionFactRead(true);
+  }, [facts, currentFact]);
 
   const startTour = useCallback(() => {
     setIsMenuOpen(false);
@@ -123,6 +178,10 @@ export const ChaimProvider = ({ children }) => {
       setSelectedOutfit: selectOutfit,
       selectOutfit,
       hasChosenOutfit,
+      facts,
+      currentFact,
+      hasUnreadFact,
+      setHasUnreadFact,
       isMenuOpen,
       setIsMenuOpen,
       isWardrobeOpen,
@@ -133,8 +192,6 @@ export const ChaimProvider = ({ children }) => {
       setIsTourActive,
       isFactOpen,
       setIsFactOpen,
-      hasUnreadFact,
-      setHasUnreadFact,
       closeAllPanels,
       openMenu,
       closeMenu,
@@ -142,6 +199,8 @@ export const ChaimProvider = ({ children }) => {
       openWardrobe,
       closeWardrobe,
       openFact,
+      closeFact,
+      showAnotherFact,
       startTour,
       endTour,
       handleHeaderTrigger,
@@ -150,13 +209,15 @@ export const ChaimProvider = ({ children }) => {
       selectedOutfit,
       selectOutfit,
       hasChosenOutfit,
+      facts,
+      currentFact,
+      hasUnreadFact,
       isMenuOpen,
       isWardrobeOpen,
       isFirstTimeWardrobe,
       wardrobeOpenedFromTour,
       isTourActive,
       isFactOpen,
-      hasUnreadFact,
       closeAllPanels,
       openMenu,
       closeMenu,
@@ -164,6 +225,8 @@ export const ChaimProvider = ({ children }) => {
       openWardrobe,
       closeWardrobe,
       openFact,
+      closeFact,
+      showAnotherFact,
       startTour,
       endTour,
       handleHeaderTrigger,

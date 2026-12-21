@@ -15,6 +15,7 @@ const ChaimMenu = ({ anchorRef }) => {
   const { lang } = useContext(CartContext);
   const {
     selectedOutfit,
+    hasUnreadFact,
     isMenuOpen,
     closeMenu,
     openWardrobe,
@@ -143,15 +144,22 @@ const ChaimMenu = ({ anchorRef }) => {
         <button
           type="button"
           role="menuitem"
-          className="chaim-menu-item"
+          className={`chaim-menu-item${hasUnreadFact ? ' is-unread' : ''}`}
           onClick={openFact}
         >
           <span className="chaim-menu-item-icon" aria-hidden="true">
             <ChaimProp prop="lightbulb" size={32} decorative />
           </span>
           <span className="chaim-menu-item-text">
-            <span className="chaim-menu-item-label">
-              {isHe ? 'הידעת? עובדה לביקור' : 'Did You Know?'}
+            <span className="chaim-menu-item-label-row">
+              <span className="chaim-menu-item-label">
+                {isHe ? 'הידעת? עובדה לביקור' : 'Did You Know?'}
+              </span>
+              {hasUnreadFact && (
+                <span className="chaim-menu-new-pill">
+                  {isHe ? 'חדש!' : 'New!'}
+                </span>
+              )}
             </span>
             <span className="chaim-menu-item-desc">
               {isHe ? 'עובדה מפתיעה מהיסטוריית ישראל' : 'A historical gem for your visit'}

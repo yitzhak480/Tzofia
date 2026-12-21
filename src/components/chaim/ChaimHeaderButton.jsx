@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { CartContext } from '../../context/context';
 import { useChaim } from './ChaimContext';
 import ChaimSprite from './ChaimSprite';
+import ChaimProp from './ChaimProp';
 import ChaimMenu from './ChaimMenu';
 import './chaim.css';
 
@@ -28,9 +29,13 @@ const ChaimHeaderButton = () => {
     closeMenu();
   }, [location.pathname, closeMenu]);
 
-  const titleText = isHe
-    ? 'חיים — המדריך שלך באתר'
-    : 'Chaim — Your site guide';
+  const titleText = hasUnreadFact
+    ? isHe
+      ? 'חיים — יש לי עובדה מעניינת בשבילך!'
+      : 'Chaim — I have a fun fact for you!'
+    : isHe
+      ? 'חיים — המדריך שלך באתר'
+      : 'Chaim — Your site guide';
 
   return (
     <div className="chaim-header-anchor">
@@ -54,12 +59,17 @@ const ChaimHeaderButton = () => {
           />
         </span>
 
-        {/* Reserved unread session fact badge slot (wired in Step 4) */}
+        {/* Unread session fact badge using the exclamation prop from props.webp */}
         <span
           className={`chaim-header-badge${hasUnreadFact ? ' is-visible' : ''}`}
           aria-hidden={!hasUnreadFact}
         >
-          !
+          <ChaimProp
+            prop="exclamation"
+            size="100%"
+            decorative
+            className="chaim-header-badge-prop"
+          />
         </span>
       </button>
 
