@@ -14,3 +14,6 @@ export {
 export { ChaimContext, ChaimProvider, useChaim } from './ChaimContext';
 export { default as ChaimSprite } from './ChaimSprite';
 export { default as ChaimProp } from './ChaimProp';
+export { default as ChaimHeaderButton } from './ChaimHeaderButton';
+export { default as ChaimMenu } from './ChaimMenu';
+export { default as ChaimWardrobeModal } from './ChaimWardrobeModal';

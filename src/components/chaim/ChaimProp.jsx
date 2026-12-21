@@ -11,7 +11,7 @@ import './chaim.css';
 const formatSize = (size) => (typeof size === 'number' ? `${size}px` : size);
 
 /**
- * Renders one prop icon from the 3x2 Chaim props sprite sheet (`public/chaim/props.png`).
+ * Renders one prop icon from the 3x2 Chaim props sprite sheet (`public/chaim/props.webp`).
  *
  * @param {object} props
  * @param {'chartTorah'|'lightbulb'|'question'|'exclamation'|'magnifier'|'chartTalmud'} props.prop

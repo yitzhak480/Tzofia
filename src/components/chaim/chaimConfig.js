@@ -1,7 +1,7 @@
 export const CHAIM_GRID_COLS = 3;
 export const CHAIM_GRID_ROWS = 2;
 export const CHAIM_DEFAULT_OUTFIT = 'classic';
-export const CHAIM_PROPS_IMAGE = '/chaim/props.png';
+export const CHAIM_PROPS_IMAGE = '/chaim/props.webp';
 export const CHAIM_OUTFIT_STORAGE_KEY = 'chaim_outfit';
 
 /**
@@ -92,77 +92,77 @@ export const chaimProps = {
 export const chaimOutfits = [
   {
     id: 'classic',
-    imagePath: '/chaim/classic.png',
+    imagePath: '/chaim/classic.webp',
     name: { he: 'קלאסי', en: 'Classic' },
   },
   {
     id: 'patriarchs',
-    imagePath: '/chaim/patriarchs.png',
+    imagePath: '/chaim/patriarchs.webp',
     name: { he: 'תקופת האבות', en: 'Era of the Patriarchs' },
   },
   {
     id: 'exodus',
-    imagePath: '/chaim/exodus.png',
+    imagePath: '/chaim/exodus.webp',
     name: { he: 'יציאת מצרים', en: 'Exodus' },
   },
   {
     id: 'kohen-gadol',
-    imagePath: '/chaim/kohen-gadol.png',
+    imagePath: '/chaim/kohen-gadol.webp',
     name: { he: 'כהן גדול', en: 'High Priest (Kohen Gadol)' },
   },
   {
     id: 'kohen',
-    imagePath: '/chaim/kohen.png',
+    imagePath: '/chaim/kohen.webp',
     name: { he: 'כהן', en: 'Priest (Kohen)' },
   },
   {
     id: 'kings',
-    imagePath: '/chaim/kings.png',
+    imagePath: '/chaim/kings.webp',
     name: { he: 'תקופת המלכים', en: 'Era of the Kings' },
   },
   {
     id: 'second-temple',
-    imagePath: '/chaim/second-temple.png',
+    imagePath: '/chaim/second-temple.webp',
     name: { he: 'בית שני', en: 'Second Temple' },
   },
   {
     id: 'amoraim',
-    imagePath: '/chaim/amoraim.png',
+    imagePath: '/chaim/amoraim.webp',
     name: { he: 'תקופת האמוראים', en: 'Era of the Amoraim' },
   },
   {
     id: 'geonim',
-    imagePath: '/chaim/geonim.png',
+    imagePath: '/chaim/geonim.webp',
     name: { he: 'תקופת הגאונים', en: 'Era of the Geonim' },
   },
   {
     id: 'spain',
-    imagePath: '/chaim/spain.png',
+    imagePath: '/chaim/spain.webp',
     name: { he: 'תור הזהב בספרד', en: 'Golden Age of Spain' },
   },
   {
     id: 'ashkenaz',
-    imagePath: '/chaim/ashkenaz.png',
+    imagePath: '/chaim/ashkenaz.webp',
     name: { he: 'אשכנז בימי הביניים', en: 'Medieval Ashkenaz' },
   },
   {
     id: 'ottoman',
-    imagePath: '/chaim/ottoman.png',
+    imagePath: '/chaim/ottoman.webp',
     name: { he: 'האימפריה העות׳מאנית', en: 'Ottoman Era' },
   },
   {
     id: 'hasidic-old',
-    imagePath: '/chaim/hasidic-old.png',
+    imagePath: '/chaim/hasidic-old.webp',
     name: { he: 'חסידות מוקדמת', en: 'Early Hasidic' },
   },
   {
     id: 'hasidic',
-    imagePath: '/chaim/hasidic.png',
+    imagePath: '/chaim/hasidic.webp',
     name: { he: 'חסידי', en: 'Hasidic' },
   },
   {
     id: 'litvish',
-    imagePath: '/chaim/litvish.png',
+    imagePath: '/chaim/litvish.webp',
     name: { he: 'ליטאי', en: 'Litvish' },
   },
 ];

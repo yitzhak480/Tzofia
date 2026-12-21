@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { CartContext } from '../context/context';
 import { Link, useLocation } from 'react-router-dom';
 import { FaShoppingCart, FaGlobe, FaHome, FaMoon, FaSun } from 'react-icons/fa';
+import { ChaimHeaderButton } from './chaim';
 
 const Header = () => {
   const { toggleLanguage, lang, theme, toggleTheme, cartItems } = useContext(CartContext);
@@ -61,6 +62,9 @@ const Header = () => {
             <span className="tool-text">{lang === 'he' ? 'בית' : 'Home'}</span>
           </Link>
         )}
+
+        {/* חיים — מדריך האתר */}
+        <ChaimHeaderButton />
 
       </div>
 

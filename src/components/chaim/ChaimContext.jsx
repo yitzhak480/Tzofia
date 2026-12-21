@@ -28,8 +28,11 @@ export const ChaimProvider = ({ children }) => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
+  const [isFirstTimeWardrobe, setIsFirstTimeWardrobe] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [isFactOpen, setIsFactOpen] = useState(false);
+  // Reserved for Step 4 unread session fact indicator on ChaimHeaderButton
+  const [hasUnreadFact, setHasUnreadFact] = useState(false);
 
   const selectOutfit = useCallback((outfitId) => {
     if (!isValidChaimOutfit(outfitId)) return;
@@ -45,30 +48,51 @@ export const ChaimProvider = ({ children }) => {
   const closeAllPanels = useCallback(() => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
     setIsFactOpen(false);
   }, []);
 
   const openMenu = useCallback(() => {
     setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
     setIsFactOpen(false);
     setIsMenuOpen(true);
   }, []);
 
-  const openWardrobe = useCallback(() => {
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
+
+  const toggleMenu = useCallback(() => {
+    setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
+    setIsFactOpen(false);
+    setIsMenuOpen((prev) => !prev);
+  }, []);
+
+  const openWardrobe = useCallback((options = {}) => {
     setIsMenuOpen(false);
     setIsFactOpen(false);
+    setIsFirstTimeWardrobe(Boolean(options?.firstTime));
     setIsWardrobeOpen(true);
+  }, []);
+
+  const closeWardrobe = useCallback(() => {
+    setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
   }, []);
 
   const openFact = useCallback(() => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
     setIsFactOpen(true);
   }, []);
 
   const startTour = useCallback(() => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
     setIsFactOpen(false);
     setIsTourActive(true);
   }, []);
@@ -76,6 +100,14 @@ export const ChaimProvider = ({ children }) => {
   const endTour = useCallback(() => {
     setIsTourActive(false);
   }, []);
+
+  const handleHeaderTrigger = useCallback(() => {
+    if (!hasChosenOutfit) {
+      openWardrobe({ firstTime: true });
+      return;
+    }
+    toggleMenu();
+  }, [hasChosenOutfit, openWardrobe, toggleMenu]);
 
   const value = useMemo(
     () => ({
@@ -87,16 +119,23 @@ export const ChaimProvider = ({ children }) => {
       setIsMenuOpen,
       isWardrobeOpen,
       setIsWardrobeOpen,
+      isFirstTimeWardrobe,
       isTourActive,
       setIsTourActive,
       isFactOpen,
       setIsFactOpen,
+      hasUnreadFact,
+      setHasUnreadFact,
       closeAllPanels,
       openMenu,
+      closeMenu,
+      toggleMenu,
       openWardrobe,
+      closeWardrobe,
       openFact,
       startTour,
       endTour,
+      handleHeaderTrigger,
     }),
     [
       selectedOutfit,
@@ -104,14 +143,20 @@ export const ChaimProvider = ({ children }) => {
       hasChosenOutfit,
       isMenuOpen,
       isWardrobeOpen,
+      isFirstTimeWardrobe,
       isTourActive,
       isFactOpen,
+      hasUnreadFact,
       closeAllPanels,
       openMenu,
+      closeMenu,
+      toggleMenu,
       openWardrobe,
+      closeWardrobe,
       openFact,
       startTour,
       endTour,
+      handleHeaderTrigger,
     ]
   );
 

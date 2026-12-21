@@ -1,4 +1,10 @@
-/* Core pixel-art sprite rendering for Chaim (חיים) and props */
+/* ==========================================================================
+   Chaim (חיים) — Pixel-Art Guide Mascot Styles
+   Supports light parchment theme, [data-theme="dark"] candlelit scroll,
+   Hebrew RTL / English LTR, and mobile (< 768px) layouts.
+   ========================================================================== */
+
+/* --- Core pixel-art sprite rendering --- */
 
 .chaim-sprite,
 .chaim-prop {
@@ -22,4 +28,1098 @@
 .chaim-sprite--flipped,
 .chaim-prop--flipped {
   transform: scaleX(-1);
+}
+
+/* ==========================================================================
+   Header Trigger Button (ChaimHeaderButton)
+   ========================================================================== */
+
+.chaim-header-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chaim-header-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chaim-header-btn:focus-visible {
+  outline: 2px solid var(--color-gold, #c5a059);
+  outline-offset: 4px;
+}
+
+.chaim-header-sprite-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Character occupies ~93% of sprite cell height -> 78px makes Chaim ~72px tall, matching .square-tool-btn */
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  transform-origin: center 90%;
+  animation: chaimIdleWave 7s ease-in-out infinite;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  filter: drop-shadow(0 3px 6px rgba(44, 36, 27, 0.22));
+  will-change: transform;
+}
+
+.chaim-header-sprite {
+  display: block;
+  transform-origin: center 85%;
+  transition: transform 0.25s ease;
+}
+
+.chaim-header-btn.is-open .chaim-header-sprite-wrap {
+  filter:
+    drop-shadow(0 0 8px rgba(197, 160, 89, 0.65))
+    drop-shadow(0 4px 8px rgba(44, 36, 27, 0.26));
+}
+
+/* Subtle idle sway / wave once every ~7 seconds */
+@keyframes chaimIdleWave {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  84% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  88% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+  92% {
+    transform: translateY(-1px) rotate(-2.5deg);
+  }
+  96% {
+    transform: translateY(0) rotate(1deg);
+  }
+}
+
+/* Friendly continuous wave wiggle while hovering */
+@keyframes chaimHoverWave {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-header-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .chaim-header-btn:hover .chaim-header-sprite-wrap {
+    animation: chaimHoverWave 0.9s ease-in-out infinite;
+    filter:
+      drop-shadow(0 0 8px rgba(197, 160, 89, 0.5))
+      drop-shadow(0 6px 10px rgba(44, 36, 27, 0.24));
+  }
+
+  .chaim-header-btn:hover .chaim-header-sprite {
+    transform: scale(1.4);
+  }
+}
+
+.chaim-header-btn:active {
+  transform: scale(0.95);
+}
+
+/* Reserved unread fact badge slot (hidden until wired in Step 4) */
+.chaim-header-badge {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--color-terracotta, #8e3b30);
+  color: #fff;
+  border: 2px solid #fff;
+  font-family: var(--font-main, "Frank Ruhl Libre", serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s ease;
+}
+
+.chaim-header-badge.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+}
+
+/* Dark mode header button: borderless character with soft candlelit rim glow */
+[data-theme="dark"] .chaim-header-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .chaim-header-sprite-wrap {
+  filter:
+    drop-shadow(0 0 8px rgba(239, 226, 198, 0.24))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+
+[data-theme="dark"] .chaim-header-btn.is-open .chaim-header-sprite-wrap {
+  filter:
+    drop-shadow(0 0 11px rgba(212, 174, 98, 0.65))
+    drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-header-btn:hover .chaim-header-sprite-wrap {
+    filter:
+      drop-shadow(0 0 12px rgba(212, 174, 98, 0.55))
+      drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+  }
+}
+
+[data-theme="dark"] .chaim-header-badge {
+  background-color: #b5483a;
+  border-color: #1e1812;
+  color: #fff;
+}
+
+/* Keep desktop header tools balanced on medium desktop screens with 5 buttons */
+@media (max-width: 1220px) and (min-width: 769px) {
+  .biblical-header .header-tools {
+    gap: 0.9rem;
+  }
+}
+
+/* ==========================================================================
+   Speech-Bubble Action Menu Popover (ChaimMenu)
+   ========================================================================== */
+
+.chaim-menu {
+  position: fixed;
+  z-index: 9500;
+  max-width: calc(100vw - 24px);
+  background: linear-gradient(180deg, #fbf3df 0%, #f3e3bc 100%);
+  color: var(--color-ink, #2c241b);
+  border: 2px solid var(--color-gold, #c5a059);
+  border-radius: 16px;
+  box-shadow:
+    0 14px 34px rgba(44, 36, 27, 0.26),
+    0 0 0 1px rgba(44, 36, 27, 0.14);
+  font-family: "Frank Ruhl Libre", serif;
+  padding: 0.8rem;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.chaim-menu *,
+.chaim-menu button {
+  font-family: "Frank Ruhl Libre", serif;
+}
+
+.chaim-menu.is-ready {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.chaim-menu-arrow {
+  position: absolute;
+  top: -8px;
+  left: var(--chaim-arrow-x, 36px);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: #fbf3df;
+  border-top: 2px solid var(--color-gold, #c5a059);
+  border-left: 2px solid var(--color-gold, #c5a059);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.chaim-menu-header {
+  padding: 0.15rem 0.25rem 0.65rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.45);
+}
+
+.chaim-menu-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chaim-menu-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-ink, #2c241b);
+  line-height: 1.2;
+}
+
+.chaim-menu-outfit-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(197, 160, 89, 0.24);
+  border: 1px solid rgba(197, 160, 89, 0.65);
+  color: var(--color-ink, #2c241b);
+  line-height: 1.25;
+}
+
+.chaim-menu-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(44, 36, 27, 0.78);
+  line-height: 1.35;
+}
+
+.chaim-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chaim-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 11px;
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  background-color: rgba(255, 252, 244, 0.62);
+  color: var(--color-ink, #2c241b);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.16s ease;
+}
+
+.chaim-menu-item:focus-visible {
+  outline: 2px solid var(--color-terracotta, #8e3b30);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-menu-item:hover {
+    background-color: rgba(197, 160, 89, 0.25);
+    border-color: var(--color-gold, #c5a059);
+    transform: translateY(-1px);
+  }
+}
+
+.chaim-menu-item:active {
+  transform: scale(0.98);
+}
+
+.chaim-menu-item-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background-color: rgba(197, 160, 89, 0.18);
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chaim-menu-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.chaim-menu-item-label {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink, #2c241b);
+}
+
+.chaim-menu-item-desc {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(44, 36, 27, 0.72);
+}
+
+/* Dark mode speech-bubble popover */
+[data-theme="dark"] .chaim-menu {
+  background: linear-gradient(180deg, #2d241a 0%, #221b13 100%);
+  color: var(--color-ink, #efe2c6);
+  border-color: var(--color-gold, #d4ae62);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(212, 174, 98, 0.25);
+}
+
+[data-theme="dark"] .chaim-menu-arrow {
+  background: #2d241a;
+  border-top-color: var(--color-gold, #d4ae62);
+  border-left-color: var(--color-gold, #d4ae62);
+}
+
+[data-theme="dark"] .chaim-menu-header {
+  border-bottom-color: rgba(212, 174, 98, 0.35);
+}
+
+[data-theme="dark"] .chaim-menu-title,
+[data-theme="dark"] .chaim-menu-item-label {
+  color: var(--color-ink, #efe2c6);
+}
+
+[data-theme="dark"] .chaim-menu-outfit-pill {
+  background-color: rgba(212, 174, 98, 0.16);
+  border-color: rgba(212, 174, 98, 0.5);
+  color: var(--color-gold, #d4ae62);
+}
+
+[data-theme="dark"] .chaim-menu-subtitle,
+[data-theme="dark"] .chaim-menu-item-desc {
+  color: var(--scroll-muted, #c2b090);
+}
+
+[data-theme="dark"] .chaim-menu-item {
+  background-color: rgba(49, 40, 29, 0.75);
+  border-color: rgba(212, 174, 98, 0.28);
+  color: var(--color-ink, #efe2c6);
+}
+
+[data-theme="dark"] .chaim-menu-item-icon {
+  background: radial-gradient(
+      circle at 50% 50%,
+      rgba(239, 226, 198, 0.2) 0%,
+      rgba(212, 174, 98, 0.08) 70%
+    ),
+    #241d15;
+  border-color: rgba(212, 174, 98, 0.42);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-menu-item:hover {
+    background-color: rgba(212, 174, 98, 0.18);
+    border-color: var(--color-gold, #d4ae62);
+  }
+}
+
+/* ==========================================================================
+   Wardrobe Selector Modal (ChaimWardrobeModal)
+   ========================================================================== */
+
+.chaim-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background-color: rgba(20, 15, 10, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: chaimBackdropIn 0.2s ease;
+}
+
+@keyframes chaimBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.chaim-wardrobe-modal {
+  width: 100%;
+  max-width: 820px;
+  max-height: min(88vh, 88dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #faf1db 0%, #f1e0b6 100%);
+  color: var(--color-ink, #2c241b);
+  border: 2px solid var(--color-gold, #c5a059);
+  box-shadow:
+    0 24px 60px rgba(20, 14, 8, 0.42),
+    0 0 0 1px rgba(44, 36, 27, 0.2);
+  font-family: "Frank Ruhl Libre", serif;
+  animation: chaimModalIn 0.22s ease;
+}
+
+.chaim-wardrobe-modal *,
+.chaim-wardrobe-modal button {
+  font-family: "Frank Ruhl Libre", serif;
+}
+
+@keyframes chaimModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Sticky modal header */
+.chaim-wardrobe-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  background-color: rgba(227, 210, 166, 0.62);
+  border-bottom: 2px solid rgba(197, 160, 89, 0.55);
+}
+
+.chaim-wardrobe-header-intro {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.chaim-wardrobe-avatar {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 55%, #fff9ea 0%, #ead6a5 100%);
+  border: 2px solid var(--color-gold, #c5a059);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(44, 36, 27, 0.12);
+}
+
+.chaim-wardrobe-heading {
+  min-width: 0;
+}
+
+.chaim-wardrobe-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-ink, #2c241b);
+  text-align: start;
+}
+
+.chaim-wardrobe-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(44, 36, 27, 0.78);
+  text-align: start;
+}
+
+.chaim-modal-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1.5px solid rgba(44, 36, 27, 0.28);
+  background-color: rgba(255, 250, 238, 0.75);
+  color: var(--color-ink, #2c241b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.chaim-modal-close:focus-visible {
+  outline: 2px solid var(--color-terracotta, #8e3b30);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-modal-close:hover {
+    background-color: var(--color-terracotta, #8e3b30);
+    border-color: var(--color-terracotta, #8e3b30);
+    color: #fff;
+  }
+}
+
+/* Vertically scrollable body */
+.chaim-wardrobe-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.15rem 1.25rem;
+}
+
+.chaim-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.chaim-outfit-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  padding: 0.65rem 0.5rem 0.6rem;
+  border-radius: 14px;
+  border: 2px solid rgba(197, 160, 89, 0.5);
+  background: linear-gradient(180deg, rgba(255, 252, 243, 0.88) 0%, rgba(240, 224, 185, 0.72) 100%);
+  color: var(--color-ink, #2c241b);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chaim-outfit-card:focus-visible {
+  outline: 3px solid var(--color-terracotta, #8e3b30);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-outfit-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-gold, #c5a059);
+    box-shadow: 0 8px 18px rgba(44, 36, 27, 0.14);
+  }
+}
+
+.chaim-outfit-card:active {
+  transform: scale(0.97);
+}
+
+.chaim-outfit-card.is-selected {
+  border-color: var(--color-terracotta, #8e3b30);
+  background: linear-gradient(180deg, #fffaf0 0%, #f5dfb2 100%);
+  box-shadow:
+    0 0 0 2px rgba(142, 59, 48, 0.25),
+    0 8px 20px rgba(142, 59, 48, 0.18);
+}
+
+.chaim-outfit-check {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--color-terracotta, #8e3b30);
+  color: #fff;
+  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(44, 36, 27, 0.25);
+}
+
+.chaim-outfit-sprite-frame {
+  width: 100%;
+  max-width: 96px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.chaim-outfit-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-ink, #2c241b);
+  word-break: break-word;
+}
+
+/* Sticky modal footer */
+.chaim-wardrobe-footer {
+  flex-shrink: 0;
+  padding: 0.9rem 1.25rem;
+  background-color: rgba(227, 210, 166, 0.78);
+  border-top: 2px solid rgba(197, 160, 89, 0.55);
+}
+
+.chaim-wardrobe-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.chaim-wardrobe-hint {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: rgba(44, 36, 27, 0.85);
+}
+
+.chaim-wardrobe-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  animation: chaimConfirmIn 0.22s ease;
+}
+
+@keyframes chaimConfirmIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chaim-wardrobe-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chaim-wardrobe-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background-color: var(--color-terracotta, #8e3b30);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chaim-wardrobe-status-text {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--color-ink, #2c241b);
+}
+
+.chaim-wardrobe-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.chaim-btn {
+  padding: 0.55rem 1.05rem;
+  border-radius: 10px;
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.chaim-btn:focus-visible {
+  outline: 2px solid var(--color-terracotta, #8e3b30);
+  outline-offset: 2px;
+}
+
+.chaim-btn:active {
+  transform: scale(0.97);
+}
+
+.chaim-btn--primary {
+  background-color: var(--color-terracotta, #8e3b30);
+  border-color: var(--color-terracotta, #8e3b30);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(142, 59, 48, 0.24);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-btn--primary:hover {
+    background-color: #742e25;
+    border-color: #742e25;
+  }
+}
+
+.chaim-btn--secondary {
+  background-color: rgba(255, 250, 238, 0.85);
+  border-color: var(--color-gold, #c5a059);
+  color: var(--color-ink, #2c241b);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-btn--secondary:hover {
+    background-color: var(--color-gold, #c5a059);
+    color: #fff;
+  }
+}
+
+.chaim-btn--ghost {
+  background-color: transparent;
+  border-color: rgba(44, 36, 27, 0.25);
+  color: var(--color-ink, #2c241b);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chaim-btn--ghost:hover {
+    background-color: rgba(44, 36, 27, 0.08);
+  }
+}
+
+/* Dark mode Wardrobe Modal */
+[data-theme="dark"] .chaim-wardrobe-modal {
+  background: linear-gradient(180deg, #2b2319 0%, #1e1812 100%);
+  color: var(--color-ink, #efe2c6);
+  border-color: var(--color-gold, #d4ae62);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(212, 174, 98, 0.25);
+}
+
+[data-theme="dark"] .chaim-wardrobe-header,
+[data-theme="dark"] .chaim-wardrobe-footer {
+  background-color: #19140f;
+  border-color: rgba(212, 174, 98, 0.42);
+}
+
+[data-theme="dark"] .chaim-wardrobe-avatar {
+  background: radial-gradient(
+      circle at 50% 50%,
+      rgba(239, 226, 198, 0.26) 0%,
+      rgba(212, 174, 98, 0.1) 60%,
+      #241c13 100%
+    );
+  border-color: var(--color-gold, #d4ae62);
+}
+
+[data-theme="dark"] .chaim-wardrobe-title,
+[data-theme="dark"] .chaim-outfit-name,
+[data-theme="dark"] .chaim-wardrobe-status-text {
+  color: var(--color-ink, #efe2c6);
+}
+
+[data-theme="dark"] .chaim-wardrobe-subtitle,
+[data-theme="dark"] .chaim-wardrobe-hint {
+  color: var(--scroll-muted, #c2b090);
+}
+
+[data-theme="dark"] .chaim-modal-close {
+  background-color: #2a2117;
+  border-color: rgba(212, 174, 98, 0.45);
+  color: var(--color-gold, #d4ae62);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-modal-close:hover {
+    background-color: #b5483a;
+    border-color: #b5483a;
+    color: #fff;
+  }
+}
+
+[data-theme="dark"] .chaim-outfit-card {
+  background: linear-gradient(180deg, #31271c 0%, #241d15 100%);
+  border-color: rgba(212, 174, 98, 0.34);
+  color: var(--color-ink, #efe2c6);
+}
+
+/* Soft warm halo behind sprites in dark mode so dark outfits stay crisp */
+[data-theme="dark"] .chaim-outfit-sprite-frame {
+  background: radial-gradient(
+    circle at 50% 52%,
+    rgba(239, 226, 198, 0.22) 0%,
+    rgba(212, 174, 98, 0.08) 54%,
+    transparent 76%
+  );
+}
+
+[data-theme="dark"] .chaim-outfit-card.is-selected {
+  border-color: var(--color-gold, #d4ae62);
+  background: linear-gradient(180deg, #3f3222 0%, #2c2218 100%);
+  box-shadow:
+    0 0 0 2px rgba(212, 174, 98, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme="dark"] .chaim-outfit-check {
+  background-color: var(--color-gold, #d4ae62);
+  color: #1c1610;
+}
+
+[data-theme="dark"] .chaim-wardrobe-status-badge {
+  background-color: #b5483a;
+  color: #fff;
+}
+
+[data-theme="dark"] .chaim-btn--primary {
+  background-color: var(--color-gold, #d4ae62);
+  border-color: #efd291;
+  color: #1c1610;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-btn--primary:hover {
+    background-color: #b5483a;
+    border-color: var(--color-gold, #d4ae62);
+    color: #fff;
+  }
+}
+
+[data-theme="dark"] .chaim-btn--secondary {
+  background-color: #2d241a;
+  border-color: rgba(212, 174, 98, 0.65);
+  color: var(--color-gold, #d4ae62);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-btn--secondary:hover {
+    background-color: rgba(212, 174, 98, 0.18);
+    color: var(--color-ink, #efe2c6);
+  }
+}
+
+[data-theme="dark"] .chaim-btn--ghost {
+  border-color: rgba(212, 174, 98, 0.38);
+  color: var(--color-ink, #efe2c6);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .chaim-btn--ghost:hover {
+    background-color: rgba(212, 174, 98, 0.12);
+  }
+}
+
+/* ==========================================================================
+   Mobile Responsiveness (< 768px)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Full-height borderless Chaim matching mobile .square-tool-btn (58px) */
+  .chaim-header-btn {
+    width: 58px;
+    height: 58px;
+    padding: 0;
+  }
+
+  .chaim-header-sprite-wrap {
+    width: 62px;
+    height: 62px;
+  }
+
+  .chaim-header-badge {
+    width: 19px;
+    height: 19px;
+    top: -2px;
+    right: 0;
+    font-size: 0.7rem;
+  }
+
+  /* Wardrobe modal: 85dvh, sticky header & footer, 3-column scrollable grid */
+  .chaim-modal-backdrop {
+    padding: 10px;
+  }
+
+  .chaim-wardrobe-modal {
+    max-height: 85dvh;
+    border-radius: 16px;
+  }
+
+  .chaim-wardrobe-header {
+    padding: 0.8rem 0.9rem;
+    gap: 0.65rem;
+  }
+
+  .chaim-wardrobe-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+  }
+
+  .chaim-wardrobe-title {
+    font-size: 1.12rem;
+  }
+
+  .chaim-wardrobe-subtitle {
+    font-size: 0.84rem;
+  }
+
+  .chaim-wardrobe-body {
+    padding: 0.85rem 0.75rem;
+  }
+
+  .chaim-wardrobe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .chaim-outfit-card {
+    padding: 0.5rem 0.35rem 0.45rem;
+    gap: 0.3rem;
+    border-radius: 12px;
+  }
+
+  .chaim-outfit-sprite-frame {
+    max-width: 78px;
+  }
+
+  .chaim-outfit-name {
+    font-size: 0.78rem;
+    line-height: 1.18;
+  }
+
+  .chaim-outfit-check {
+    width: 19px;
+    height: 19px;
+    top: 5px;
+    inset-inline-end: 5px;
+    font-size: 0.6rem;
+  }
+
+  .chaim-wardrobe-footer {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .chaim-wardrobe-confirm,
+  .chaim-wardrobe-footer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .chaim-wardrobe-status,
+  .chaim-wardrobe-hint {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .chaim-wardrobe-status-text,
+  .chaim-wardrobe-hint {
+    font-size: 0.88rem;
+  }
+
+  .chaim-wardrobe-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .chaim-wardrobe-actions .chaim-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 0.52rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Narrow phone screens (<= 400px): keep all 5 header tools on 1 row without overflow */
+@media (max-width: 400px) {
+  .chaim-header-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .chaim-header-sprite-wrap {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .chaim-header-sprite-wrap {
+    animation: none !important;
+  }
+
+  .chaim-header-btn,
+  .chaim-header-btn:hover,
+  .chaim-header-btn:hover .chaim-header-sprite-wrap,
+  .chaim-header-sprite,
+  .chaim-header-btn:hover .chaim-header-sprite,
+  .chaim-menu,
+  .chaim-modal-backdrop,
+  .chaim-wardrobe-modal,
+  .chaim-wardrobe-confirm,
+  .chaim-outfit-card,
+  .chaim-menu-item,
+  .chaim-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .chaim-header-btn:hover,
+  .chaim-header-btn:hover .chaim-header-sprite-wrap,
+  .chaim-header-btn:hover .chaim-header-sprite,
+  .chaim-outfit-card:hover,
+  .chaim-menu-item:hover {
+    transform: none !important;
+  }
 }
