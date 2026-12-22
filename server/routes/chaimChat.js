@@ -15,6 +15,7 @@ const { resolveOffices } = require('../lib/succession');
 const {
   VALID_POSES,
   resolveOutfit,
+  getPreviousModelOpening,
   buildActiveOutfitReminder,
   buildChaimSystemInstruction,
 } = require('../utils/chaimPersona');
@@ -188,12 +189,61 @@ const PREFER_TALMUD_RE = /(גמרא|תלמוד|gemara|talmud)/i;
 
 const FOREIGN_SCRIPT_RE = /[\u0600-\u06FF\u0400-\u04FF\u4E00-\u9FFF]/;
 
+const CANNED_FILLER_OPENER_RE =
+  /^(?:בואו?\s+נעשה\s+סדר\s+בדברים|בואו?\s+נראה\s+את\s+זה\s+בפשטות|ניגש\s+לעניין\s+בסדר\s+ובבהירות|let\s+us\s+lay\s+this\s+out(?:\s+clearly)?)\s*[.,:—–-]+\s*/i;
+
 function cleanLeakedSourceTags(text) {
   return String(text || '')
     .replace(/\s*\[S\d+(?:\s*,\s*S\d+)*\]/gi, '')
     .replace(/\s+([.,;:!?])/g, '$1')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
+}
+
+function normalizeOpeningWords(text, count = 3) {
+  return String(text || '')
+    .replace(/[\u0591-\u05C7]/g, '')
+    .replace(/[״"“”׳'’`.,;:!?()[\]{}—–-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, count)
+    .join(' ');
+}
+
+function hasDuplicateOpening(answer, history) {
+  const prevOpeningRaw = getPreviousModelOpening(history, 4);
+  if (!prevOpeningRaw) return { duplicate: false, opener: '' };
+
+  const prevKey3 = normalizeOpeningWords(prevOpeningRaw, 3);
+  const currKey3 = normalizeOpeningWords(answer, 3);
+  if (prevKey3 && currKey3 && prevKey3.split(' ').length >= 3 && prevKey3 === currKey3) {
+    return { duplicate: true, opener: prevOpeningRaw };
+  }
+  return { duplicate: false, opener: '' };
+}
+
+function stripRedundantOpening(answer, duplicateOpener = '') {
+  let out = String(answer || '').trim();
+  // Strip known standalone canned filler prefaces when followed by a complete sentence
+  if (CANNED_FILLER_OPENER_RE.test(out)) {
+    const stripped = out.replace(CANNED_FILLER_OPENER_RE, '').trim();
+    if (stripped.length >= 20) out = stripped;
+  }
+  // If a retry still starts with the exact repeated opening clause before punctuation, trim just that clause
+  if (duplicateOpener) {
+    const prevKey3 = normalizeOpeningWords(duplicateOpener, 3);
+    const currKey3 = normalizeOpeningWords(out, 3);
+    if (prevKey3 && prevKey3 === currKey3) {
+      const m = out.match(/^[^.!?:—–\n]{6,60}[.!:—–]\s+([\s\S]{20,})$/);
+      if (m && m[1]) {
+        out = m[1].trim();
+      }
+    }
+  }
+  return out;
 }
 
 // Honorifics/titles allowed inside multi-word phrases (e.g., "רב שרירא", "רבי עקיבא")
@@ -1316,7 +1366,7 @@ router.post('/', async (req, res) => {
           .join(', ')}. Explain their role and transition directly using the sources.`
       : '';
 
-  const outfitReminder = buildActiveOutfitReminder({ lang, outfit });
+  const outfitReminder = buildActiveOutfitReminder({ lang, outfit, history });
   const antiTagNote =
     lang === 'en'
       ? 'Reminder: NEVER write [S0]/[S1]/[S2] tags inside "answer"; put source IDs only in "usedSourceIds".'
@@ -1337,7 +1387,7 @@ router.post('/', async (req, res) => {
   const modelChain = resolveModelChain();
 
   try {
-    const result = await callGemini({
+    let result = await callGemini({
       apiKey,
       modelChain,
       lang,
@@ -1345,6 +1395,36 @@ router.post('/', async (req, res) => {
       history,
       userPrompt,
     });
+
+    // Hard code-level duplicate-opener & canned-preface guard
+    const dupCheck = hasDuplicateOpening(result.answer, history);
+    const hasCannedFiller = CANNED_FILLER_OPENER_RE.test(result.answer);
+    if (dupCheck.duplicate || hasCannedFiller) {
+      const badOpener = dupCheck.opener || result.answer.split(/\s+/).slice(0, 4).join(' ');
+      console.warn(
+        `[chaim-chat] Duplicate/canned opening detected ("${badOpener}"); retrying once with variation instruction.`
+      );
+      const retryNote =
+        lang === 'en'
+          ? `\nIMPORTANT: Your previous draft started with "${badOpener}". Rewrite the reply starting completely differently, jumping straight into answering without any filler preface.`
+          : `\nחשוב: הטיוטה הקודמת פתחה במילים "${badOpener}". נסח את התשובה מחדש עם פתיחה שונה לגמרי, ישר לעניין ובלי הקדמה קבועה.`;
+      try {
+        result = await callGemini({
+          apiKey,
+          modelChain,
+          lang,
+          systemInstruction,
+          history,
+          userPrompt: `${userPrompt}${retryNote}`,
+        });
+      } catch {
+        // Keep original result and let the fallback strip clean any redundant standalone preface
+      }
+      result = {
+        ...result,
+        answer: stripRedundantOpening(result.answer, dupCheck.opener),
+      };
+    }
 
     // Strictly filter returned sources to ONLY validated usedSourceIds reported by Gemini
     const sources = [];
