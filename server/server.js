@@ -22,7 +22,7 @@ app.use('/api/chaim-facts', require('./routes/chaimFacts'));
 
 // Basic route just to check it works
 app.get('/', (req, res) => {
-  res.send('Tzofia Art API is running');
+  res.send('Tzofia API is running');
 });
 
 // Turn errors into clear JSON messages for the admin page.

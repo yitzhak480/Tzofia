@@ -46,7 +46,7 @@ const AdminPage = () => {
   return (
     <div className="page-wrapper" dir="rtl">
       <Helmet>
-        <title>Tzofia Art | ניהול</title>
+        <title>Tzofia | ניהול</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 

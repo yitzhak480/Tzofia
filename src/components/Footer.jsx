@@ -10,7 +10,7 @@ const Footer = () => {
       {/* הוספתי display: flex כדי שהם ישבו יפה אחד מעל השני במרכז */}
       <div className="footer-content" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
         <p className="copyright-text" style={{ margin: 0 }}>
-          {t?.footer_rights || (lang === 'he' ? '© כל הזכויות שמורות ליצחק צופיוף - צופיה ארט' : '© All Rights Reserved')}
+          {t?.footer_rights || (lang === 'he' ? '© כל הזכויות שמורות ליצחק צופיוף - צופיה' : '© All Rights Reserved')}
         </p>
         
         {/* קישור להצהרת הנגישות */}

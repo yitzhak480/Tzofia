@@ -13,7 +13,7 @@ const Tree = () => {
     <div className="page-wrapper">
       <Helmet>
         <title>
-          {lang === 'he' ? 'Tzofia Art | אילנות היוחסין' : 'Tzofia Art | Family Trees'}
+          {lang === 'he' ? 'Tzofia | אילנות היוחסין' : 'Tzofia | Family Trees'}
         </title>
       </Helmet>
 

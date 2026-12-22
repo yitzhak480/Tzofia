@@ -75,7 +75,7 @@ const Header = () => {
       </div>
 
       <Link to="/" className="logo-link" data-chaim-target="header-logo">
-        <img src="/images/Asset 5.svg" alt="Tzofia Art Logo" className="header-logo" />
+        <img src="/images/Asset 5.svg" alt="Tzofia Logo" className="header-logo" />
       </Link>
       
     </header>

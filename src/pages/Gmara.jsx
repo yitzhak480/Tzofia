@@ -96,7 +96,7 @@ const Gmara = () => {
     description: t?.gmara_desc,
     brand: {
       "@type": "Brand",
-      name: "Tzofia Art",
+      name: "Tzofia",
     },
     offers: {
       "@type": "Offer",
@@ -111,7 +111,7 @@ const Gmara = () => {
     <div className="page-wrapper" dir={lang === "he" ? "rtl" : "ltr"}>
       <Helmet>
         <title>
-          {t?.gmara_title ? `${t.gmara_title} | Tzofia Art` : "Tzofia Art"}
+          {t?.gmara_title ? `${t.gmara_title} | Tzofia` : "Tzofia"}
         </title>
         <meta name="description" content={t?.gmara_desc} />
         <script type="application/ld+json">

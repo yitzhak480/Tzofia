@@ -32,7 +32,7 @@ const EncyclopediaCategory = () => {
   return (
     <div className="page-wrapper">
       <Helmet>
-        <title>{`Tzofia Art | ${name || (he ? 'לומדות האילן' : 'Tree Learning Guides')}`}</title>
+        <title>{`Tzofia | ${name || (he ? 'לומדות האילן' : 'Tree Learning Guides')}`}</title>
       </Helmet>
 
       <Header />

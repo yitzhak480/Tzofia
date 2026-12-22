@@ -34,7 +34,7 @@ const SiteSplash = () => {
 
   return (
     <div className={`site-splash ${leaving ? 'is-leaving' : ''}`} aria-hidden={leaving}>
-      <img src="/images/Asset 5.svg" alt="Tzofia Art" className="site-splash-logo" />
+      <img src="/images/Asset 5.svg" alt="Tzofia" className="site-splash-logo" />
       <TreeLoader label={lang === 'he' ? 'טוען...' : 'Loading...'} />
     </div>
   );

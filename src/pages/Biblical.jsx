@@ -97,7 +97,7 @@ const { t, lang, addToCart } = useContext(CartContext);
     description: t?.tree_desc,
     brand: {
       "@type": "Brand",
-      name: "Tzofia Art",
+      name: "Tzofia",
     },
     offers: {
       "@type": "Offer",
@@ -113,7 +113,7 @@ const { t, lang, addToCart } = useContext(CartContext);
       <Helmet>
         {/* חיבור נקי לכותרת ולתיאור */}
         <title>
-          {t?.tree_title ? `${t.tree_title} | Tzofia Art` : "Tzofia Art"}
+          {t?.tree_title ? `${t.tree_title} | Tzofia` : "Tzofia"}
         </title>
         <meta name="description" content={t?.tree_desc} />
         <script type="application/ld+json">

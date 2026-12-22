@@ -130,7 +130,7 @@ const EncyclopediaPerson = () => {
   return (
     <div className="page-wrapper">
       <Helmet>
-        <title>{`Tzofia Art | ${name}`}</title>
+        <title>{`Tzofia | ${name}`}</title>
         {cardSummary(person, lang) && <meta name="description" content={cardSummary(person, lang)} />}
       </Helmet>
 
@@ -144,7 +144,11 @@ const EncyclopediaPerson = () => {
           </div>
         </section>
 
-        <article className={`encyc-article encyc-person ${hasInfobox ? '' : 'no-infobox'}`}>
+        <article
+          className={`encyc-article encyc-person ${hasInfobox ? '' : 'no-infobox'}`}
+          data-chaim-gender={female ? 'female' : 'male'}
+          data-chaim-kind={person.kind || 'person'}
+        >
           {hasInfobox && (
             <aside className="encyc-infobox" data-chaim-target="person-infobox">
               <div className="encyc-infobox-title" dir={textDir(name)}>

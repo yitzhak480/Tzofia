@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { FaChevronLeft, FaChevronRight, FaHistory, FaTimes } from 'react-icons/fa';
 import { CartContext } from '../../context/context';
 import { useChaim } from './ChaimContext';
-import { CHAIM_EASEL_PROPS, getTourStepsForPath } from './tourSteps';
+import { CHAIM_EASEL_PROPS, getTourStepsForPath, resolveTourStepText } from './tourSteps';
 import ChaimSprite from './ChaimSprite';
 import ChaimProp from './ChaimProp';
 import './chaim.css';
@@ -69,6 +69,14 @@ function resolveVisibleSteps(pathname) {
     if (!step.target) return true;
     return Boolean(findTargetElement(step.target));
   });
+}
+
+function readPageEntityMeta() {
+  const el = document.querySelector('[data-chaim-gender], [data-chaim-kind]');
+  return {
+    gender: el?.getAttribute('data-chaim-gender') || 'male',
+    kind: el?.getAttribute('data-chaim-kind') || 'person',
+  };
 }
 
 function clamp(value, min, max) {
@@ -172,23 +180,19 @@ const ChaimTourSession = ({ pathname }) => {
     const rawRect = getVisualBoundingRect(targetEl);
     const pad = isMobile ? 8 : 10;
 
-    let sLeft = clamp(rawRect.left - pad, 4, vw - 24);
-    let sRight = clamp(rawRect.right + pad, sLeft + 24, vw - 4);
-    let sTop = clamp(rawRect.top - pad, 4, vh - 40);
-    let sBottom = rawRect.bottom + pad;
-
-    if (isMobile) {
-      const cardRect = stageEl.getBoundingClientRect();
-      const maxBottom = Math.max(sTop + 56, vh - cardRect.height - 14);
-      sBottom = clamp(sBottom, sTop + 44, maxBottom);
-    } else {
-      sBottom = clamp(sBottom, sTop + 44, vh - 4);
-    }
+    const sLeft = clamp(rawRect.left - pad, 4, vw - 24);
+    const sRight = clamp(rawRect.right + pad, sLeft + 24, vw - 4);
+    // Let the spotlight cutout match the true vertical bounds of the component so on mobile
+    // the highlight continues naturally underneath Chaim and the bottom card instead of clipping mid-element.
+    const sTop = rawRect.top - pad;
+    const sBottom = Math.max(sTop + 44, rawRect.bottom + pad);
 
     const sWidth = Math.max(24, sRight - sLeft);
     const sHeight = Math.max(24, sBottom - sTop);
     const sCenterX = sLeft + sWidth / 2;
-    const sCenterY = sTop + sHeight / 2;
+    const visibleTop = clamp(sTop, 4, vh - 40);
+    const visibleBottom = clamp(sBottom, visibleTop + 44, vh - 4);
+    const sCenterY = (visibleTop + visibleBottom) / 2;
 
     if (dimEl) dimEl.style.opacity = '0';
     if (spotlightEl) {
@@ -209,8 +213,8 @@ const ChaimTourSession = ({ pathname }) => {
       const stageW = stageRect.width;
       const stageH = stageRect.height;
 
-      const spaceBelow = vh - sBottom - VIEWPORT_MARGIN;
-      const spaceAbove = sTop - VIEWPORT_MARGIN;
+      const spaceBelow = vh - visibleBottom - VIEWPORT_MARGIN;
+      const spaceAbove = visibleTop - VIEWPORT_MARGIN;
       const spaceRight = vw - sRight - VIEWPORT_MARGIN;
       const spaceLeft = sLeft - VIEWPORT_MARGIN;
 
@@ -221,11 +225,11 @@ const ChaimTourSession = ({ pathname }) => {
 
       if (spaceBelow >= stageH + STAGE_GAP) {
         placement = 'below';
-        top = sBottom + STAGE_GAP;
+        top = visibleBottom + STAGE_GAP;
         left = clamp(sCenterX - stageW / 2, VIEWPORT_MARGIN, vw - stageW - VIEWPORT_MARGIN);
       } else if (spaceAbove >= stageH + STAGE_GAP) {
         placement = 'above';
-        top = sTop - stageH - STAGE_GAP;
+        top = visibleTop - stageH - STAGE_GAP;
         left = clamp(sCenterX - stageW / 2, VIEWPORT_MARGIN, vw - stageW - VIEWPORT_MARGIN);
       } else if (spaceRight >= stageW + STAGE_GAP) {
         placement = 'right';
@@ -281,8 +285,8 @@ const ChaimTourSession = ({ pathname }) => {
     const docTop = window.scrollY + rect.top;
 
     if (isMobile) {
-      // Position target cleanly in the upper half of the screen so the fixed bottom card never covers it
-      const desiredTop = Math.min(72, vh * 0.11);
+      // Position target near the top of the screen so maximum content is visible above the bottom card
+      const desiredTop = Math.min(48, vh * 0.06);
       const targetScrollY = Math.max(0, docTop - desiredTop);
       if (Math.abs(window.scrollY - targetScrollY) > 12) {
         window.scrollTo({ top: targetScrollY, behavior });
@@ -385,6 +389,8 @@ const ChaimTourSession = ({ pathname }) => {
   if (!activeStep || isWardrobeOpen) return null;
 
   const langKey = isHe ? 'he' : 'en';
+  const entityMeta = readPageEntityMeta();
+  const stepText = resolveTourStepText(activeStep, langKey, entityMeta);
   const hasEaselProp = Boolean(activeStep.prop && CHAIM_EASEL_PROPS.has(activeStep.prop));
   const hasFloatingProp = Boolean(activeStep.prop && !hasEaselProp);
 
@@ -484,10 +490,10 @@ const ChaimTourSession = ({ pathname }) => {
           </div>
 
           <h3 id="chaim-tour-title" className="chaim-tour-title">
-            {activeStep.title[langKey]}
+            {stepText.title}
           </h3>
           <p id="chaim-tour-desc" className="chaim-tour-desc">
-            {activeStep.description[langKey]}
+            {stepText.description}
           </p>
 
           <div className="chaim-tour-controls">

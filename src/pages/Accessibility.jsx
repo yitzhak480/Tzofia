@@ -21,7 +21,7 @@ const Accessibility = () => {
         <div className="accessibility-content">
           {lang === 'he' ? (
             <>
-              <p>אנו ב-<strong>Tzofia Art</strong> רואים חשיבות רבה במתן שירות שוויוני לכלל הלקוחות.</p>
+              <p>אנו ב-<strong>צופיה</strong> רואים חשיבות רבה במתן שירות שוויוני לכלל הלקוחות.</p>
               <p>על פי תקנות שוויון זכויות לאנשים עם מוגבלות, אתר זה פטור בשלב זה מחובת הנגשה מלאה בשל פטור כלכלי לעסקים קטנים (היקף מחזור עסקאות מתחת לרף הקבוע בחוק).</p>
               <p>עם זאת, אנו שואפים לאפשר לכל אדם ליהנות מיצירותינו. בניית האתר נעשית תוך חשיבה קדימה ושילוב פרקטיקות של קוד נגיש כדי להקל על הגלישה ככל הניתן.</p>
               <p>במידה ונתקלתם בקושי בגלישה באתר, בקריאת המידע על אילנות היוחסין, או בתהליך הרכישה – אנו מציעים שירות חלופי ומותאם אישית.</p>
@@ -33,7 +33,7 @@ const Accessibility = () => {
             </>
           ) : (
             <>
-              <p>At <strong>Tzofia Art</strong>, we believe in providing equal service to all our customers.</p>
+              <p>At <strong>Tzofia</strong>, we believe in providing equal service to all our customers.</p>
               <p>According to the Equal Rights for Persons with Disabilities Regulations in Israel, this website is currently exempt from full accessibility requirements due to the small business economic exemption.</p>
               <p>However, we strive to make our creations accessible to everyone. The site is built with accessible coding practices in mind to facilitate browsing as much as possible.</p>
               <p>If you experience any difficulty browsing the site, reading about our family trees, or during the purchasing process, we offer alternative, personalized service.</p>

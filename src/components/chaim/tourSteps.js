@@ -26,8 +26,8 @@ export const tourStepsByRoute = {
       target: 'home-hero',
       pose: 'wave',
       title: {
-        he: 'ברוכים הבאים לצופיה ארט!',
-        en: 'Welcome to Tzofia Art!',
+        he: 'ברוכים הבאים לצופיה!',
+        en: 'Welcome to Tzofia!',
       },
       description: {
         he: 'שלום! אני חיים, ואלווה אתכם בסיור קצר כאן בדף הבית כדי שתמצאו מהר את כל מה שמחכה לכם באתר.',
@@ -123,8 +123,8 @@ export const tourStepsByRoute = {
       target: 'tree-hero',
       pose: 'wave',
       title: {
-        he: 'אילנות היוחסין של צופיה ארט',
-        en: 'Tzofia Art Family Trees',
+        he: 'אילנות היוחסין של צופיה',
+        en: 'Tzofia Family Trees',
       },
       description: {
         he: 'כאן תוכלו לבחור באיזה כרך תרצו להעמיק. שני הכרכים יחד פורסים 4,800 שנות היסטוריה יהודית — מאדם הראשון ועד תקופת הגאונים — על פני שתי מפות.',
@@ -521,6 +521,16 @@ export const tourStepsByRoute = {
         he: 'ברוכים הבאים לערך המלא! כאן תמצאו סיפור חיים, מקורות, מיקום על האילן וקשרים היסטוריים.',
         en: 'Welcome to this figure page! Here you can read their story, check sources, spot them on our chart, and trace links.',
       },
+      place: {
+        title: {
+          he: 'ערך מפורט בלומדות האילן',
+          en: 'Detailed Study Entry',
+        },
+        description: {
+          he: 'ברוכים הבאים לערך המלא! כאן תמצאו הסבר מפורט, מקורות, מיקום על האילן וקשרים היסטוריים.',
+          en: 'Welcome to this entry! Here you can read the full overview, check sources, spot it on our chart, and explore links.',
+        },
+      },
     },
     {
       id: 'person-infobox',
@@ -533,6 +543,18 @@ export const tourStepsByRoute = {
       description: {
         he: 'תפקידים, תקופת חיים, מי קדם ומי המשיך אחריו, ורשימת המקורות — הכל מרוכז כאן בצורה מסודרת.',
         en: 'Roles, lifetime, predecessors, successors, and classical sources — all neatly summarized in one box.',
+      },
+      female: {
+        description: {
+          he: 'תפקידים, תקופת חיים, מי קדם ומי המשיך אחריה, ורשימת המקורות — הכל מרוכז כאן בצורה מסודרת.',
+          en: 'Roles, lifetime, predecessors, successors, and classical sources — all neatly summarized in one box.',
+        },
+      },
+      place: {
+        description: {
+          he: 'סוג הערך, תקופה, פרטים מרכזיים ורשימת המקורות — הכל מרוכז כאן בצורה מסודרת.',
+          en: 'Entry type, era, key facts, and classical sources — all neatly summarized in one box.',
+        },
       },
     },
     {
@@ -547,6 +569,16 @@ export const tourStepsByRoute = {
         he: 'כאן מופיע הסיפור המלא והתפקיד ההיסטורי של הדמות לאורך הדורות.',
         en: 'Read the full story and historical significance of this figure across the generations.',
       },
+      place: {
+        title: {
+          he: 'הסבר והקשר היסטורי',
+          en: 'Overview & Historical Context',
+        },
+        description: {
+          he: 'כאן מופיע ההסבר המלא וההקשר ההיסטורי לאורך הדורות.',
+          en: 'Read the full background and historical significance across the generations.',
+        },
+      },
     },
     {
       id: 'person-in-tree',
@@ -555,11 +587,27 @@ export const tourStepsByRoute = {
       prop: 'magnifier',
       title: {
         he: 'מצאתי אותו על האילן!',
-        en: 'Spot Them on Our Chart!',
+        en: 'Spot Him on Our Chart!',
       },
       description: {
         he: 'כאן מסומן בדיוק איפה הדמות נמצאת על הפוסטר המלא לצד תקריב מוגדל. לחיצה על המפה תוביל לעמוד האילן.',
         en: 'See the exact highlighted spot on the full poster right next to a close-up zoom. Click the chart to open its page.',
+      },
+      female: {
+        title: {
+          he: 'מצאתי אותה על האילן!',
+          en: 'Spot Her on Our Chart!',
+        },
+      },
+      place: {
+        title: {
+          he: 'מצאתי את זה על האילן!',
+          en: 'Spot It on Our Chart!',
+        },
+        description: {
+          he: 'כאן מסומן בדיוק איפה הערך מופיע על הפוסטר המלא לצד תקריב מוגדל. לחיצה על המפה תוביל לעמוד האילן.',
+          en: 'See the exact highlighted spot on the full poster right next to a close-up zoom. Click the chart to open its page.',
+        },
       },
     },
     {
@@ -574,6 +622,16 @@ export const tourStepsByRoute = {
         he: 'כל שם מודגש כאן הוא קישור חי — לחצו על הורים, צאצאים, רבותיו או תלמידיו כדי לקפוץ ישירות לדף שלהם!',
         en: 'Every highlighted name is interactive — click parents, children, teachers, or students to jump straight to their page!',
       },
+      female: {
+        title: {
+          he: 'קשרי משפחה ודורות',
+          en: 'Family & Generation Links',
+        },
+        description: {
+          he: 'כל שם מודגש כאן הוא קישור חי — לחצו על הורים, צאצאים ובני משפחה כדי לקפוץ ישירות לדף שלהם!',
+          en: 'Every highlighted name is interactive — click parents, children, and relatives to jump straight to their page!',
+        },
+      },
     },
     {
       id: 'person-done',
@@ -587,6 +645,12 @@ export const tourStepsByRoute = {
         he: 'נסו ללחוץ על אחד מקרובי המשפחה או התלמידים ולדלג מדור לדור — קריאה מהנה!',
         en: 'Try clicking a family member or student to hop across generations — enjoy exploring!',
       },
+      female: {
+        description: {
+          he: 'נסו ללחוץ על אחד מקרובי המשפחה ולדלג מדור לדור — קריאה מהנה!',
+          en: 'Try clicking a family member to hop across generations — enjoy exploring!',
+        },
+      },
     },
   ],
 
@@ -596,8 +660,8 @@ export const tourStepsByRoute = {
       target: 'about-title',
       pose: 'wave',
       title: {
-        he: 'הסיפור של צופיה ארט',
-        en: 'The Story of Tzofia Art',
+        he: 'הסיפור של צופיה',
+        en: 'The Story of Tzofia',
       },
       description: {
         he: 'שמח שהגעתם לכאן! הנה סיור קצר מאחורי הקלעים של המחקר, הצוות וההמלצות שלנו.',
@@ -852,4 +916,19 @@ export function getTourRouteKey(pathname) {
 export function getTourStepsForPath(pathname) {
   const key = getTourRouteKey(pathname);
   return tourStepsByRoute[key] ?? tourStepsByRoute.fallback;
+}
+
+/**
+ * Resolve localized title & description for a tour step, adapting to
+ * entity gender (`female` / `male`) and non-person entries (`kind !== 'person'`).
+ */
+export function resolveTourStepText(step, langKey = 'he', meta = {}) {
+  const isPlace = Boolean(meta.kind && meta.kind !== 'person');
+  const isFemale = !isPlace && meta.gender === 'female';
+  const variant = isPlace ? step.place : isFemale ? step.female : null;
+
+  return {
+    title: variant?.title?.[langKey] ?? step.title?.[langKey] ?? '',
+    description: variant?.description?.[langKey] ?? step.description?.[langKey] ?? '',
+  };
 }

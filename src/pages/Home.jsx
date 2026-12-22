@@ -13,7 +13,7 @@ const Home = () => {
     <div className="page-wrapper">
       <Helmet>
         <title>
-          {lang === 'he' ? 'Tzofia Art | אילנות יוחסין, אמנות והיסטוריה יהודית' : 'Tzofia Art | Family Trees, Art & Jewish History'}
+          {lang === 'he' ? 'Tzofia | אילנות יוחסין, אמנות והיסטוריה יהודית' : 'Tzofia | Family Trees, Art & Jewish History'}
         </title>
       </Helmet>
 
@@ -23,7 +23,7 @@ const Home = () => {
         
         {/* אזור הפתיח */}
         <section className="home-hero" data-chaim-target="home-hero">
-          <PageTitle>{lang === 'he' ? 'ברוכים הבאים לצופיה ארט' : 'Welcome to Tzofia Art'}</PageTitle>
+          <PageTitle>{lang === 'he' ? 'ברוכים הבאים לצופיה' : 'Welcome to Tzofia'}</PageTitle>
           <p>
             {lang === 'he' 
               ? 'מזמינים אתכם לצלול אל מעמקי ההיסטוריה היהודית דרך אילנות יוחסין ויזואליים. כאן תוכלו לחקור את השורשים שלנו, להכיר את הדמויות המרכזיות לאורך הדורות, ולהביא את ההיסטוריה אליכם הביתה.'
@@ -54,8 +54,8 @@ const Home = () => {
             data-chaim-target="home-card-about"
             title={lang === 'he' ? 'אודותינו' : 'About Us'}
             text={lang === 'he'
-              ? 'קראו על החזון מאחורי Tzofia Art, על תהליך המחקר המעמיק, והכירו את הצוות שמאחורי היצירות.'
-              : 'Read about the vision behind Tzofia Art, the deep research process, and meet the team behind the creations.'}
+              ? 'קראו על החזון מאחורי צופיה, על תהליך המחקר המעמיק, והכירו את הצוות שמאחורי היצירות.'
+              : 'Read about the vision behind Tzofia, the deep research process, and meet the team behind the creations.'}
           />
         </section>
       </main>

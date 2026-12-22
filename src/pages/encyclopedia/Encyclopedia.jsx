@@ -49,7 +49,7 @@ const Encyclopedia = () => {
   return (
     <div className="page-wrapper">
       <Helmet>
-        <title>{he ? 'Tzofia Art | לומדות האילן' : 'Tzofia Art | Tree Learning Guides'}</title>
+        <title>{he ? 'Tzofia | לומדות האילן' : 'Tzofia | Tree Learning Guides'}</title>
       </Helmet>
 
       <Header />

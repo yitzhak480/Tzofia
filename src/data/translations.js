@@ -6,7 +6,7 @@ export const translations = {
     nav_tree: "אילן יוחסין",
     gallery_title: "מלכי בית דוד",
 
-    home_welcome: "ברוכים הבאים לצופיה ארט",
+    home_welcome: "ברוכים הבאים לצופיה",
     home_subtitle: "אמנות יהודית, אילנות יוחסין והיסטוריה מרגשת",
     home_cta: "לצפייה בקטלוג",
 
@@ -39,7 +39,7 @@ export const translations = {
     cat_custom: "הזמנות אישיות",
     reset_filters: "נקה הכל",
     clear_all: "נקה סינון",
-    footer_rights: "© 2026 Tzofia Art | אילנות יוחסין ויודאיקה",
+    footer_rights: "© 2026 Tzofia | אילנות יוחסין ויודאיקה",
   },
   en: {
     nav_home: "Home",
@@ -47,7 +47,7 @@ export const translations = {
     nav_tree: "Family Tree",
     gallery_title: "Kings of David's Dynasty",
     tree_material: "High-quality colorful print on premium thick paper",
-    home_welcome: "Welcome to Tzofia Art",
+    home_welcome: "Welcome to Tzofia",
     home_subtitle: "Jewish Art, Genealogy & Biblical History",
     home_cta: "View Catalog",
 
@@ -78,6 +78,6 @@ export const translations = {
     cat_custom: "Custom Orders",
     reset_filters: "Reset All",
     clear_all: "Clear all filters",
-    footer_rights: "© 2026 Tzofia Art | Genealogy & Judaica",
+    footer_rights: "© 2026 Tzofia | Genealogy & Judaica",
   },
 };

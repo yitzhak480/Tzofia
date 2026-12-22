@@ -303,8 +303,8 @@ const About = () => {
               <h3>{lang === "he" ? "דניאל חי זרגרוב כהן" : "Daniel Hai Zargarov Cohen"}</h3>
               <p className="team-role">
                 {lang === "he" 
-                  ? 'דניאל הוא מעצב הלוגו ומי שהציע לקרוא לעסק "צופיה-ארט".' 
-                  : 'Daniel is the logo designer and the one who suggested naming the business "Tzofia-Art".'}
+                  ? 'דניאל הוא מעצב הלוגו ומי שהציע לקרוא לעסק "צופיה".' 
+                  : 'Daniel is the logo designer and the one who suggested naming the business "Tzofia".'}
               </p>
               <p className="team-bio">
                 {lang === "he"
