@@ -45,6 +45,7 @@ export const ChaimProvider = ({ children }) => {
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
   const [isFirstTimeWardrobe, setIsFirstTimeWardrobe] = useState(false);
   const [wardrobeOpenedFromTour, setWardrobeOpenedFromTour] = useState(false);
+  const [wardrobeOpenedFromChat, setWardrobeOpenedFromChat] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [isFactOpen, setIsFactOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -130,6 +131,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsFactOpen(false);
     setIsChatOpen(false);
     setIsChatExpanded(false);
@@ -139,6 +141,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsFactOpen(false);
     setIsChatOpen(false);
     setIsChatExpanded(false);
@@ -153,6 +156,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsFactOpen(false);
     setIsChatOpen(false);
     setIsChatExpanded(false);
@@ -160,12 +164,16 @@ export const ChaimProvider = ({ children }) => {
   }, []);
 
   const openWardrobe = useCallback((options = {}) => {
+    const fromChat = Boolean(options?.fromChat);
     setIsMenuOpen(false);
     setIsFactOpen(false);
-    setIsChatOpen(false);
-    setIsChatExpanded(false);
+    if (!fromChat) {
+      setIsChatOpen(false);
+      setIsChatExpanded(false);
+    }
     setIsFirstTimeWardrobe(Boolean(options?.firstTime));
     setWardrobeOpenedFromTour(Boolean(options?.fromTour));
+    setWardrobeOpenedFromChat(fromChat);
     setIsWardrobeOpen(true);
   }, []);
 
@@ -173,6 +181,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
   }, []);
 
   const openFact = useCallback(() => {
@@ -180,6 +189,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsChatOpen(false);
     setIsChatExpanded(false);
     setIsFactOpen(true);
@@ -196,6 +206,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsFactOpen(false);
     setIsTourActive(false);
     if (options?.expanded !== undefined) {
@@ -241,6 +252,7 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setWardrobeOpenedFromChat(false);
     setIsFactOpen(false);
     setIsChatOpen(false);
     setIsChatExpanded(false);
@@ -275,6 +287,7 @@ export const ChaimProvider = ({ children }) => {
       setIsWardrobeOpen,
       isFirstTimeWardrobe,
       wardrobeOpenedFromTour,
+      wardrobeOpenedFromChat,
       isTourActive,
       setIsTourActive,
       isFactOpen,
@@ -314,6 +327,7 @@ export const ChaimProvider = ({ children }) => {
       isWardrobeOpen,
       isFirstTimeWardrobe,
       wardrobeOpenedFromTour,
+      wardrobeOpenedFromChat,
       isTourActive,
       isFactOpen,
       isChatOpen,

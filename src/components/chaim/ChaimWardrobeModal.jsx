@@ -15,6 +15,7 @@ const ChaimWardrobeModal = () => {
     isWardrobeOpen,
     isFirstTimeWardrobe,
     wardrobeOpenedFromTour,
+    wardrobeOpenedFromChat,
     selectOutfit,
     closeWardrobe,
     openMenu,
@@ -222,7 +223,7 @@ const ChaimWardrobeModal = () => {
                 {isHe ? 'אולי אחר כך' : 'Maybe later'}
               </button>
             </div>
-          ) : wardrobeOpenedFromTour ? (
+          ) : wardrobeOpenedFromTour || wardrobeOpenedFromChat ? (
             <div className="chaim-wardrobe-footer-row">
               <span className="chaim-wardrobe-hint">
                 {isHe
@@ -235,7 +236,13 @@ const ChaimWardrobeModal = () => {
                   className="chaim-btn chaim-btn--primary"
                   onClick={handleClose}
                 >
-                  {isHe ? 'חזור לסיור' : 'Back to Tour'}
+                  {wardrobeOpenedFromChat
+                    ? isHe
+                      ? 'חזור לשיחה'
+                      : 'Back to Chat'
+                    : isHe
+                      ? 'חזור לסיור'
+                      : 'Back to Tour'}
                 </button>
               </div>
             </div>

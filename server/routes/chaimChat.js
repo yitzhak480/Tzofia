@@ -30,10 +30,21 @@ const MAX_MESSAGE_LEN = 400;
 const MAX_HISTORY_TURNS = 4;
 const RESPONSE_CACHE_TTL_MS = 10 * 60 * 1000;
 const RESPONSE_CACHE_MAX = 150;
-const GEMINI_TIMEOUT_MS = 15000;
-const GEMINI_PRIMARY_WITH_FALLBACK_TIMEOUT_MS = 7000;
-const GEMINI_RETRY_DELAY_MS = 800;
+const GEMINI_PRIMARY_TIMEOUT_MS = 12000;
+const GEMINI_FALLBACK_TIMEOUT_MS = 15000;
+const GEMINI_FINAL_RETRY_DELAY_MS = 1200;
+const GEMINI_MAX_OUTPUT_TOKENS = 4096;
+const GEMINI_THINKING_BUDGET = 512;
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_FALLBACK_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-helium',
+  'gemini-4-hydrogen',
+];
+
+// Remember models that reject thinkingConfig with HTTP 400 so we skip it on future calls
+const modelsWithoutThinkingConfig = new Set();
 
 // --- In-memory Zero-Cost Protection (per-IP hourly + global UTC daily cap) ---
 const ipHits = new Map();
@@ -348,7 +359,7 @@ function formatPersonRecord(person, { lang = 'he', categories = [], ancestors = 
     pickLoc(person.summary, lang) ||
     pickLoc(person.autoSummary, lang);
   if (body) {
-    lines.push(`  Article text: ${truncateText(body, detailed ? 1800 : 650)}`);
+    lines.push(`  Article text: ${truncateText(body, detailed ? 1450 : 520)}`);
   }
 
   return lines.join('\n');
@@ -608,13 +619,57 @@ function isTimeoutError(err) {
   );
 }
 
+function resolveModelChain() {
+  const primary = String(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
+  const listRaw = String(process.env.GEMINI_FALLBACK_MODELS || '').trim();
+  const singleFallback = String(process.env.GEMINI_FALLBACK_MODEL || '').trim();
+
+  const configuredFallbacks = [
+    ...listRaw.split(',').map((m) => m.trim()),
+    singleFallback,
+  ].filter(Boolean);
+
+  // If no explicit fallback env vars are configured, fall back across verified fast models automatically
+  const fallbacks = configuredFallbacks.length > 0 ? configuredFallbacks : DEFAULT_FALLBACK_CHAIN;
+  const candidates = [primary, ...fallbacks].filter(Boolean);
+
+  const chain = [];
+  const seen = new Set();
+  for (const m of candidates) {
+    if (!seen.has(m)) {
+      seen.add(m);
+      chain.push(m);
+    }
+  }
+  return chain;
+}
+
+function isTransientGeminiError(err) {
+  return Boolean(
+    err &&
+      (err.status === 503 ||
+        err.status === 429 ||
+        isTimeoutError(err) ||
+        err.isEmptyMaxTokens)
+  );
+}
+
+function isThinkingConfigRejection(err) {
+  return Boolean(
+    err &&
+      err.status === 400 &&
+      /thinking|thinkingConfig|thinkingBudget|thinkingLevel/i.test(String(err.detail || err.message || ''))
+  );
+}
+
 async function invokeGeminiOnce({
   apiKey,
   model,
   systemInstruction,
   history,
   userPrompt,
-  timeoutMs = GEMINI_TIMEOUT_MS,
+  timeoutMs = GEMINI_FALLBACK_TIMEOUT_MS,
+  useThinkingConfig = !modelsWithoutThinkingConfig.has(model),
 }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
@@ -630,32 +685,38 @@ async function invokeGeminiOnce({
     parts: [{ text: userPrompt }],
   });
 
+  const generationConfig = {
+    temperature: 0.35,
+    maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
+    responseMimeType: 'application/json',
+    responseSchema: {
+      type: 'OBJECT',
+      properties: {
+        answer: { type: 'STRING' },
+        pose: {
+          type: 'STRING',
+          enum: ['wave', 'didYouKnow', 'thinking', 'excited', 'pointing', 'scroll'],
+        },
+        grounded: { type: 'BOOLEAN' },
+        usedSourceIds: {
+          type: 'ARRAY',
+          items: { type: 'STRING' },
+        },
+      },
+      required: ['answer', 'pose', 'grounded', 'usedSourceIds'],
+    },
+  };
+
+  if (useThinkingConfig) {
+    generationConfig.thinkingConfig = { thinkingBudget: GEMINI_THINKING_BUDGET };
+  }
+
   const body = {
     systemInstruction: {
       parts: [{ text: systemInstruction }],
     },
     contents,
-    generationConfig: {
-      temperature: 0.35,
-      maxOutputTokens: 2048,
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: 'OBJECT',
-        properties: {
-          answer: { type: 'STRING' },
-          pose: {
-            type: 'STRING',
-            enum: ['wave', 'didYouKnow', 'thinking', 'excited', 'pointing', 'scroll'],
-          },
-          grounded: { type: 'BOOLEAN' },
-          usedSourceIds: {
-            type: 'ARRAY',
-            items: { type: 'STRING' },
-          },
-        },
-        required: ['answer', 'pose', 'grounded', 'usedSourceIds'],
-      },
-    },
+    generationConfig,
   };
 
   let res;
@@ -699,6 +760,7 @@ async function invokeGeminiOnce({
     const finishReason = json?.candidates?.[0]?.finishReason || 'UNKNOWN';
     const err = new Error(`Empty response from Gemini (finishReason=${finishReason})`);
     err.model = model;
+    err.isEmptyMaxTokens = finishReason === 'MAX_TOKENS';
     err.detail = JSON.stringify(json?.usageMetadata || {}).slice(0, 300);
     throw err;
   }
@@ -731,6 +793,20 @@ async function invokeGeminiOnce({
   };
 }
 
+async function invokeModelSafely(params) {
+  try {
+    return await invokeGeminiOnce(params);
+  } catch (err) {
+    // If a model rejects thinkingConfig with HTTP 400, remember it and retry once without thinkingConfig
+    if (params.useThinkingConfig !== false && isThinkingConfigRejection(err)) {
+      modelsWithoutThinkingConfig.add(params.model);
+      console.warn(`[chaim-chat] Model ${params.model} rejected thinkingConfig; retrying without it.`);
+      return invokeGeminiOnce({ ...params, useThinkingConfig: false });
+    }
+    throw err;
+  }
+}
+
 function logGeminiAttemptError(attemptLabel, err) {
   const statusPart = err.status ? `HTTP ${err.status}` : err.isTimeout ? 'TIMEOUT' : 'NETWORK';
   const detailPart = err.detail ? ` | body=${err.detail}` : '';
@@ -739,62 +815,58 @@ function logGeminiAttemptError(attemptLabel, err) {
   );
 }
 
-async function callGemini({ apiKey, model, fallbackModel, systemInstruction, history, userPrompt }) {
-  const cleanFallback = String(fallbackModel || '').trim();
-  const hasFallback = Boolean(cleanFallback && cleanFallback !== model);
+async function callGemini({ apiKey, modelChain, systemInstruction, history, userPrompt }) {
+  const chain = Array.isArray(modelChain) && modelChain.length ? modelChain : [DEFAULT_GEMINI_MODEL];
   let lastErr;
+  let allTransient = true;
 
-  // Attempt 1 on primary model (shorter 7s timeout when a fallback model is configured)
-  try {
-    return await invokeGeminiOnce({
-      apiKey,
-      model,
-      systemInstruction,
-      history,
-      userPrompt,
-      timeoutMs: hasFallback ? GEMINI_PRIMARY_WITH_FALLBACK_TIMEOUT_MS : GEMINI_TIMEOUT_MS,
-    });
-  } catch (err) {
-    lastErr = err;
-    logGeminiAttemptError('attempt 1', err);
-  }
+  // Pass 1: try each configured model in order (primary uses 11s timeout, fallbacks 15s)
+  for (let i = 0; i < chain.length; i += 1) {
+    const model = chain[i];
+    const isPrimary = i === 0;
+    const timeoutMs =
+      isPrimary && chain.length > 1 ? GEMINI_PRIMARY_TIMEOUT_MS : GEMINI_FALLBACK_TIMEOUT_MS;
 
-  // If a fallback model is configured, jump straight to it on 503/429/timeout without waiting on a duplicate retry
-  if (hasFallback && (lastErr.status === 503 || lastErr.status === 429 || isTimeoutError(lastErr))) {
-    console.warn(
-      `[chaim-chat] Falling back immediately from ${model} to ${cleanFallback} after ${lastErr.status || 'timeout'}`
-    );
-    try {
-      return await invokeGeminiOnce({
-        apiKey,
-        model: cleanFallback,
-        systemInstruction,
-        history,
-        userPrompt,
-        timeoutMs: GEMINI_TIMEOUT_MS,
-      });
-    } catch (err) {
-      lastErr = err;
-      logGeminiAttemptError('fallback', err);
+    if (!isPrimary) {
+      console.warn(
+        `[chaim-chat] Falling back to ${model} (step ${i + 1}/${chain.length}) after ${lastErr?.status || 'timeout'}`
+      );
     }
-    throw lastErr;
-  }
 
-  // When no fallback model is configured, retry primary model once after ~800ms on 503 or timeout
-  if (!hasFallback && (lastErr.status === 503 || isTimeoutError(lastErr))) {
-    await sleep(GEMINI_RETRY_DELAY_MS);
     try {
-      return await invokeGeminiOnce({
+      return await invokeModelSafely({
         apiKey,
         model,
         systemInstruction,
         history,
         userPrompt,
-        timeoutMs: GEMINI_TIMEOUT_MS,
+        timeoutMs,
       });
     } catch (err) {
       lastErr = err;
-      logGeminiAttemptError('retry', err);
+      logGeminiAttemptError(isPrimary ? 'primary' : `fallback-${i}`, err);
+      if (!isTransientGeminiError(err)) {
+        allTransient = false;
+        break;
+      }
+    }
+  }
+
+  // Final retry on the fastest/primary model after ~1200ms if Pass 1 failed solely with transient 503/429/timeout
+  if (allTransient && isTransientGeminiError(lastErr)) {
+    await sleep(GEMINI_FINAL_RETRY_DELAY_MS);
+    try {
+      return await invokeModelSafely({
+        apiKey,
+        model: chain[0],
+        systemInstruction,
+        history,
+        userPrompt,
+        timeoutMs: GEMINI_PRIMARY_TIMEOUT_MS,
+      });
+    } catch (err) {
+      lastErr = err;
+      logGeminiAttemptError('final-retry', err);
     }
   }
 
@@ -832,9 +904,19 @@ function sanitizeHistory(raw) {
     if (!item || typeof item !== 'object') continue;
     const role = item.role === 'assistant' || item.role === 'model' ? 'assistant' : item.role === 'user' ? 'user' : null;
     const text = typeof item.text === 'string' ? item.text.trim().slice(0, 420) : '';
-    if (role && text) {
-      cleaned.push({ role, text });
+    if (!role || !text) continue;
+    // Drop leading assistant turns so history always starts with 'user'
+    if (cleaned.length === 0 && role !== 'user') continue;
+    // Enforce strict user/assistant alternation (replace consecutive same-role entries)
+    if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === role) {
+      cleaned[cleaned.length - 1] = { role, text };
+      continue;
     }
+    cleaned.push({ role, text });
+  }
+  // Ensure history ends on 'assistant' because the new question is appended as 'user'
+  if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === 'user') {
+    cleaned.pop();
   }
   return cleaned;
 }
@@ -1036,45 +1118,38 @@ router.post('/', async (req, res) => {
       return `[${id}] ${hit.label} (${hit.ref}) [${hit.path}]: "${hit.excerpt}"`;
     });
     contextSections.push(
-      `=== PRIORITY #2: RETRIEVED CLASSIC TORAH SOURCES (SEFARIA) ===\n${sefariaLines.join('\n')}`
-    );
-  } else {
-    contextSections.push(
-      '=== PRIORITY #2: RETRIEVED CLASSIC TORAH SOURCES (SEFARIA) ===\n(No additional Sefaria passages retrieved for this query.)'
+      `=== PRIORITY #2: CLASSIC TORAH SOURCES (SEFARIA) ===\n${sefariaLines.join('\n')}`
     );
   }
 
   const pageNote = pageContext?.route
-    ? `Visitor is currently viewing route: ${pageContext.route}${pageContext.name ? ` (${pageContext.name})` : ''}.`
+    ? `Current route: ${pageContext.route}${pageContext.name ? ` (${pageContext.name})` : ''}.`
     : '';
 
   const eraFocusNote =
     archiveMatches.categories.length > 0 && archiveMatches.people.length === 0
-      ? `Focus guidance: The visitor asked about the era/group(s): ${archiveMatches.categories
+      ? `Focus: visitor asked about era/group(s): ${archiveMatches.categories
           .map((c) => pickLoc(c.name, lang))
           .filter(Boolean)
-          .join(', ')}. Directly explain their role and historical transition clearly based on the provided archive and classic sources (not merely dropping a word in passing).`
+          .join(', ')}. Explain their role and transition directly using the sources.`
       : '';
 
   const userPrompt = [
     pageNote,
     eraFocusNote,
     contextSections.join('\n\n'),
-    '',
     `=== VISITOR QUESTION ===\n${message}`,
   ]
     .filter(Boolean)
     .join('\n');
 
   const systemInstruction = buildChaimSystemInstruction({ lang, outfit });
-  const model = String(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
-  const fallbackModel = String(process.env.GEMINI_FALLBACK_MODEL || '').trim();
+  const modelChain = resolveModelChain();
 
   try {
     const result = await callGemini({
       apiKey,
-      model,
-      fallbackModel,
+      modelChain,
       systemInstruction,
       history,
       userPrompt,

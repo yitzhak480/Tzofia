@@ -6,6 +6,7 @@ import {
   FaCompressAlt,
   FaExpandAlt,
   FaExternalLinkAlt,
+  FaHistory,
   FaPaperPlane,
   FaRedoAlt,
   FaScroll,
@@ -98,10 +99,12 @@ const ChaimChatModal = () => {
     selectedOutfit,
     isChatOpen,
     isChatExpanded,
+    isWardrobeOpen,
     chatPageContext,
     pendingChatPrompt,
     clearPendingChatPrompt,
     closeChat,
+    openWardrobe,
     toggleChatExpand,
     setIsChatExpanded,
   } = useChaim();
@@ -136,7 +139,7 @@ const ChaimChatModal = () => {
 
   // Lock body scroll only when expanded fullscreen or in mobile sheet mode
   useEffect(() => {
-    if (!isChatOpen) return undefined;
+    if (!isChatOpen || isWardrobeOpen) return undefined;
     const shouldLockScroll = isChatExpanded || isMobile;
     if (!shouldLockScroll) return undefined;
 
@@ -145,11 +148,11 @@ const ChaimChatModal = () => {
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [isChatOpen, isChatExpanded, isMobile]);
+  }, [isChatOpen, isChatExpanded, isMobile, isWardrobeOpen]);
 
   // Escape key: minimize from fullscreen first on desktop, otherwise close chat
   useEffect(() => {
-    if (!isChatOpen) return undefined;
+    if (!isChatOpen || isWardrobeOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape') return;
@@ -163,16 +166,16 @@ const ChaimChatModal = () => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isChatOpen, isChatExpanded, isMobile, closeChat, setIsChatExpanded]);
+  }, [isChatOpen, isChatExpanded, isMobile, isWardrobeOpen, closeChat, setIsChatExpanded]);
 
   // Focus input smoothly when opening chat
   useEffect(() => {
-    if (!isChatOpen) return undefined;
+    if (!isChatOpen || isWardrobeOpen) return undefined;
     const id = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 120);
     return () => window.clearTimeout(id);
-  }, [isChatOpen, isChatExpanded]);
+  }, [isChatOpen, isChatExpanded, isWardrobeOpen]);
 
   // Slow cold-start helper message after 4 seconds
   useEffect(() => {
@@ -212,31 +215,8 @@ const ChaimChatModal = () => {
     return null;
   }, [isLoading, activePose]);
 
-  const handleSend = useCallback(
-    async (overrideText, options = {}) => {
-      const text = String(overrideText !== undefined ? overrideText : input).trim();
-      if (!text || isLoading) return;
-
-      const trimmed = text.slice(0, MAX_INPUT_CHARS);
-      const userMsg = {
-        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        role: 'user',
-        text: trimmed,
-      };
-
-      const resetThread = Boolean(options.resetThread);
-      const effectivePageContext = options.pageContextOverride || chatPageContext;
-
-      // Keep only the last 4 non-error turns for token efficiency
-      const historyPayload = resetThread
-        ? []
-        : messages
-            .filter((m) => !m.isError)
-            .slice(-4)
-            .map((m) => ({ role: m.role, text: m.text }));
-
-      setMessages((prev) => (resetThread ? [userMsg] : [...prev, userMsg]));
-      if (overrideText === undefined) setInput('');
+  const sendChatRequest = useCallback(
+    async ({ trimmed, historyPayload, effectivePageContext }) => {
       setIsLoading(true);
       const seq = ++requestSeqRef.current;
 
@@ -268,14 +248,22 @@ const ChaimChatModal = () => {
         setMessages((prev) => [...prev, assistantMsg]);
       } catch (err) {
         if (requestSeqRef.current !== seq) return;
+        const canRetry = !err?.status || err.status >= 500;
         const errorMsg = {
-          id: `e-${Date.now()}`,
+          id: `e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           role: 'assistant',
           text: getFriendlyErrorMessage(err, isHe),
           pose: 'thinking',
           sources: [],
           grounded: false,
           isError: true,
+          retryPayload: canRetry
+            ? {
+                trimmed,
+                historyPayload,
+                effectivePageContext,
+              }
+            : null,
         };
         setMessages((prev) => [...prev, errorMsg]);
       } finally {
@@ -284,7 +272,48 @@ const ChaimChatModal = () => {
         }
       }
     },
-    [input, isLoading, messages, langKey, selectedOutfit, chatPageContext, isHe]
+    [langKey, selectedOutfit, isHe]
+  );
+
+  const handleSend = useCallback(
+    async (overrideText, options = {}) => {
+      const text = String(overrideText !== undefined ? overrideText : input).trim();
+      if (!text || isLoading) return;
+
+      const trimmed = text.slice(0, MAX_INPUT_CHARS);
+      const userMsg = {
+        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'user',
+        text: trimmed,
+      };
+
+      const resetThread = Boolean(options.resetThread);
+      const effectivePageContext = options.pageContextOverride || chatPageContext;
+
+      // Keep only the last 4 non-error turns from before this message
+      const historyPayload = resetThread
+        ? []
+        : messages
+            .filter((m) => !m.isError)
+            .slice(-4)
+            .map((m) => ({ role: m.role, text: m.text }));
+
+      setMessages((prev) => (resetThread ? [userMsg] : [...prev, userMsg]));
+      if (overrideText === undefined) setInput('');
+
+      await sendChatRequest({ trimmed, historyPayload, effectivePageContext });
+    },
+    [input, isLoading, messages, chatPageContext, sendChatRequest]
+  );
+
+  const handleRetry = useCallback(
+    async (errorMsgId, retryPayload) => {
+      if (!retryPayload?.trimmed || isLoading) return;
+      // Remove only the failed error bubble — keep the original user bubble intact
+      setMessages((prev) => prev.filter((m) => m.id !== errorMsgId));
+      await sendChatRequest(retryPayload);
+    },
+    [isLoading, sendChatRequest]
   );
 
   // Auto-send tailored initial prompt when opened from Daily Fact CTA
@@ -326,7 +355,11 @@ const ChaimChatModal = () => {
     navigate(url);
   };
 
-  if (!isChatOpen) return null;
+  const handleSwitchEra = () => {
+    openWardrobe({ firstTime: false, fromChat: true });
+  };
+
+  if (!isChatOpen || isWardrobeOpen) return null;
 
   const showBackdrop = isChatExpanded || isMobile;
   const welcomeText = chatPageContext?.name
@@ -391,8 +424,8 @@ const ChaimChatModal = () => {
       <div className="chaim-chat-frame">
         {/* Expanded desktop mode: Large Chaim stage column right beside the conversation */}
         {isChatExpanded && !isMobile && (
-          <aside className="chaim-chat-stage" aria-hidden="true">
-            <div className="chaim-chat-stage-figure">
+          <aside className="chaim-chat-stage">
+            <div className="chaim-chat-stage-figure" aria-hidden="true">
               {activeProp && (
                 <span className={`chaim-chat-stage-prop is-${activeProp}`}>
                   <ChaimProp prop={activeProp} size="100%" decorative />
@@ -414,6 +447,15 @@ const ChaimChatModal = () => {
               <span className="chaim-chat-stage-pose">
                 {chaimPoses[activePose]?.label?.[langKey]}
               </span>
+              <button
+                type="button"
+                className="chaim-chat-stage-era-btn"
+                onClick={handleSwitchEra}
+                aria-label={isHe ? 'החלף תקופה' : 'Switch Era'}
+              >
+                <FaHistory aria-hidden="true" />
+                <span>{isHe ? 'החלף תקופה' : 'Switch Era'}</span>
+              </button>
             </div>
           </aside>
         )}
@@ -445,9 +487,20 @@ const ChaimChatModal = () => {
                   <h2 id="chaim-chat-title" className="chaim-chat-title">
                     {isHe ? 'שיחה עם חיים' : 'Chat with Chaim'}
                   </h2>
-                  <span className="chaim-chat-outfit-badge">
-                    {currentOutfit.name[langKey]}
-                  </span>
+                  <button
+                    type="button"
+                    className="chaim-chat-outfit-badge"
+                    onClick={handleSwitchEra}
+                    title={isHe ? 'החלף תקופה' : 'Switch Era'}
+                    aria-label={
+                      isHe
+                        ? `תקופה נוכחית: ${currentOutfit.name.he} — לחצו להחלפת תקופה`
+                        : `Current era: ${currentOutfit.name.en} — click to switch era`
+                    }
+                  >
+                    <FaHistory aria-hidden="true" className="chaim-chat-outfit-icon" />
+                    <span>{currentOutfit.name[langKey]}</span>
+                  </button>
                 </div>
                 {chatPageContext?.name && (
                   <p className="chaim-chat-context-pill">
@@ -535,6 +588,20 @@ const ChaimChatModal = () => {
                     .join(' ')}
                 >
                   <p className="chaim-chat-text">{msg.text}</p>
+
+                  {msg.isError && msg.retryPayload && (
+                    <div className="chaim-chat-retry-wrap">
+                      <button
+                        type="button"
+                        className="chaim-chat-retry-btn"
+                        onClick={() => handleRetry(msg.id, msg.retryPayload)}
+                        disabled={isLoading}
+                      >
+                        <FaRedoAlt aria-hidden="true" className="chaim-chat-retry-icon" />
+                        <span>{isHe ? 'נסה שוב' : 'Try again'}</span>
+                      </button>
+                    </div>
+                  )}
 
                   {msg.role === 'assistant' && Array.isArray(msg.sources) && msg.sources.length > 0 && (
                     <div className="chaim-chat-sources" aria-label={isHe ? 'מקורות' : 'Sources'}>
