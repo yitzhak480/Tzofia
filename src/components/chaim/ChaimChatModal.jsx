@@ -385,11 +385,11 @@ const ChaimChatModal = () => {
 
   const loadingText = isSlowLoad
     ? isHe
-      ? 'בודק באילנות ובספריא...'
-      : 'Checking the charts and Sefaria...'
+      ? 'בודק באילנות ובספריא'
+      : 'Checking the charts and Sefaria'
     : isHe
-      ? 'חיים חושב...'
-      : 'Chaim is thinking...';
+      ? 'חיים חושב'
+      : 'Chaim is thinking';
 
   const chatCard = (
     <div
@@ -646,12 +646,12 @@ const ChaimChatModal = () => {
             {isLoading && (
               <div className="chaim-chat-bubble-row is-assistant">
                 <div className="chaim-chat-bubble is-assistant is-loading">
+                  <span className="chaim-chat-loading-label">{loadingText}</span>
                   <span className="chaim-chat-typing-dots" aria-hidden="true">
                     <span />
                     <span />
                     <span />
                   </span>
-                  <span className="chaim-chat-loading-label">{loadingText}</span>
                 </div>
               </div>
             )}
