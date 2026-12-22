@@ -9,9 +9,7 @@
  * - didYouKnow: tips and handy shortcuts
  * - excited: final completion step
  *
- * Selective props (never overused; `exclamation` reserved for Step 4):
- * - chartTorah: introducing/explaining Volume 1 (Adam to R. Yehuda HaNasi)
- * - chartTalmud: introducing/explaining Volume 2 (Amoraim to Geonim)
+ * Selective props (never overused; `exclamation` used for unread fact badge):
  * - magnifier: zooming into charts or exploring fine details
  * - question: gently floating near Chaim on `thinking` steps
  * - lightbulb: gently floating near Chaim on `didYouKnow` tip steps
@@ -38,7 +36,6 @@ export const tourStepsByRoute = {
       id: 'home-trees',
       target: 'home-card-trees',
       pose: 'scroll',
-      prop: 'chartTorah',
       title: {
         he: 'אילנות היוחסין שלנו',
         en: 'Our Family Trees',
@@ -135,7 +132,6 @@ export const tourStepsByRoute = {
       id: 'tree-vol1',
       target: 'tree-card-torah',
       pose: 'scroll',
-      prop: 'chartTorah',
       title: {
         he: 'חלק ראשון: מאדם ועד התנאים',
         en: 'Volume 1: From Adam to the Tannaim',
@@ -149,7 +145,6 @@ export const tourStepsByRoute = {
       id: 'tree-vol2',
       target: 'tree-card-talmud',
       pose: 'scroll',
-      prop: 'chartTalmud',
       title: {
         he: 'חלק שני: מאמוראים ועד גאונים',
         en: 'Volume 2: Amoraim to Geonim',
@@ -205,7 +200,6 @@ export const tourStepsByRoute = {
       id: 'biblical-poster',
       target: 'product-main-poster',
       pose: 'scroll',
-      prop: 'chartTorah',
       title: {
         he: 'מבט על האילן המלא',
         en: 'The Full Biblical Chart',
@@ -288,7 +282,6 @@ export const tourStepsByRoute = {
       id: 'gmara-poster',
       target: 'product-main-poster',
       pose: 'scroll',
-      prop: 'chartTalmud',
       title: {
         he: 'מפת חכמי התלמוד והגאונים',
         en: 'The Talmudic & Geonic Chart',
@@ -672,7 +665,6 @@ export const tourStepsByRoute = {
       id: 'about-history',
       target: 'about-history',
       pose: 'scroll',
-      prop: 'chartTorah',
       title: {
         he: 'איך נולדו אילנות היוחסין',
         en: 'How the Charts Were Born',
