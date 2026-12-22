@@ -96,12 +96,24 @@ const ChaimWardrobeModal = () => {
         <header className="chaim-wardrobe-header">
           <div className="chaim-wardrobe-header-intro">
             <span className="chaim-wardrobe-avatar" aria-hidden="true">
-              <ChaimSprite
-                outfit={selectedOutfit}
-                pose={previewPose}
-                size="100%"
-                decorative
-              />
+              {previewPose === 'wave' ? (
+                <img
+                  src={currentOutfit.thumbPath}
+                  alt=""
+                  width="60"
+                  height="60"
+                  decoding="async"
+                  draggable="false"
+                  className="chaim-thumb-img"
+                />
+              ) : (
+                <ChaimSprite
+                  outfit={selectedOutfit}
+                  pose={previewPose}
+                  size="100%"
+                  decorative
+                />
+              )}
             </span>
             <div className="chaim-wardrobe-heading">
               <h2 id="chaim-wardrobe-title" className="chaim-wardrobe-title">
@@ -156,12 +168,14 @@ const ChaimWardrobeModal = () => {
                     </span>
                   )}
                   <span className="chaim-outfit-sprite-frame" aria-hidden="true">
-                    <ChaimSprite
-                      outfit={outfit.id}
-                      pose="wave"
-                      size="100%"
-                      decorative
-                      className="chaim-outfit-sprite"
+                    <img
+                      src={outfit.thumbPath}
+                      alt=""
+                      width="116"
+                      height="116"
+                      decoding="async"
+                      draggable="false"
+                      className="chaim-outfit-thumb"
                     />
                   </span>
                   <span className="chaim-outfit-name">{outfitLabel}</span>

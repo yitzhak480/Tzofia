@@ -16,18 +16,30 @@
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-.chaim-sprite--pixelated,
-.chaim-prop--pixelated {
-  image-rendering: pixelated;
+.chaim-outfit-thumb,
+.chaim-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
 }
 
 .chaim-sprite--flipped,
 .chaim-prop--flipped {
-  transform: scaleX(-1);
+  transform: translate3d(0, 0, 0) scaleX(-1);
 }
 
 /* ==========================================================================
@@ -695,8 +707,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.45rem;
-  padding: 0.65rem 0.5rem 0.6rem;
+  gap: 0.3rem;
+  padding: 0.45rem 0.35rem 0.52rem;
   border-radius: 14px;
   border: 2px solid rgba(197, 160, 89, 0.5);
   background: linear-gradient(180deg, rgba(255, 252, 243, 0.88) 0%, rgba(240, 224, 185, 0.72) 100%);
@@ -754,7 +766,7 @@
 
 .chaim-outfit-sprite-frame {
   width: 100%;
-  max-width: 96px;
+  max-width: 116px;
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;

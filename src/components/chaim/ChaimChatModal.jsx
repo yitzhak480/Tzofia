@@ -477,13 +477,25 @@ const ChaimChatModal = () => {
                       <ChaimProp prop={activeProp} size="100%" decorative />
                     </span>
                   )}
-                  <ChaimSprite
-                    outfit={selectedOutfit}
-                    pose={activePose}
-                    size={58}
-                    flip={isHe}
-                    decorative
-                  />
+                  {activePose === 'wave' ? (
+                    <img
+                      src={currentOutfit.thumbPath}
+                      alt=""
+                      width="58"
+                      height="58"
+                      decoding="async"
+                      draggable="false"
+                      className={isHe ? 'chaim-thumb-img chaim-sprite--flipped' : 'chaim-thumb-img'}
+                    />
+                  ) : (
+                    <ChaimSprite
+                      outfit={selectedOutfit}
+                      pose={activePose}
+                      size={58}
+                      flip={isHe}
+                      decorative
+                    />
+                  )}
                 </div>
               )}
 

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CartContext } from '../../context/context';
 import { useChaim } from './ChaimContext';
-import ChaimSprite from './ChaimSprite';
+import { getChaimOutfit } from './chaimConfig';
 import ChaimProp from './ChaimProp';
 import ChaimMenu from './ChaimMenu';
 import './chaim.css';
@@ -50,12 +50,14 @@ const ChaimHeaderButton = () => {
         title={titleText}
       >
         <span className="chaim-header-sprite-wrap" aria-hidden="true">
-          <ChaimSprite
-            outfit={selectedOutfit}
-            pose="wave"
-            size="100%"
-            decorative
-            className="chaim-header-sprite"
+          <img
+            src={getChaimOutfit(selectedOutfit).thumbPath}
+            alt=""
+            width="78"
+            height="78"
+            decoding="async"
+            draggable="false"
+            className="chaim-header-sprite chaim-thumb-img"
           />
         </span>
 
