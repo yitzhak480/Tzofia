@@ -19,6 +19,7 @@ app.use('/api/products', require('./routes/products'));
 app.use('/api/checklist', require('./routes/checklist'));
 app.use('/api/tables', require('./routes/tables'));
 app.use('/api/chaim-facts', require('./routes/chaimFacts'));
+app.use('/api/chaim-chat', require('./routes/chaimChat'));
 
 // Basic route just to check it works
 app.get('/', (req, res) => {
