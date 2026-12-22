@@ -15,6 +15,7 @@ const { resolveOffices } = require('../lib/succession');
 const {
   VALID_POSES,
   resolveOutfit,
+  buildActiveOutfitReminder,
   buildChaimSystemInstruction,
 } = require('../utils/chaimPersona');
 const {
@@ -161,6 +162,9 @@ const STOP_WORDS = new Set([
   'אילן', 'האילן', 'אילנות', 'האילנות', 'פוסטר', 'פוסטרים', 'כרך', 'כרכים', 'חלק', 'חלקים',
   'דף', 'הדף', 'עמוד', 'העמוד', 'לומדות', 'אנציקלופדיה', 'ניווט', 'עגלה', 'הזמנה', 'הזמנות', 'מחיר',
   'עיקרי', 'עיקריים', 'מרכזי', 'מרכזיים', 'לעומת', 'מול', 'קשור', 'קשורים', 'ראשון', 'ראשונה', 'אחד', 'אחת',
+  'תלמיד', 'תלמידים', 'תלמידיו', 'תלמידות', 'רבותיו', 'רבו', 'ספרים', 'ספריו', 'חיבור', 'חיבורים', 'חיבוריו',
+  'כתב', 'כתבה', 'כתבו', 'כתבים', 'אומר', 'אומרת', 'אומרים', 'אמרו', 'גמרא', 'בגמרא', 'הגמרא', 'תלמוד', 'בתלמוד',
+  'משנה', 'במשנה', 'מדרש', 'במדרש', 'תנך', 'בתנך', 'אשתו', 'בעלה', 'אביו', 'אמו', 'בנו', 'בניו', 'צאצאיו', 'משפחה', 'משפחתו',
   // English common question, function, transition, and site-navigation/ambiguity words
   'who', 'what', 'when', 'where', 'how', 'why', 'which', 'whom', 'whose', 'does', 'did', 'do', 'is', 'are',
   'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'can', 'could', 'would', 'should', 'will',
@@ -170,10 +174,27 @@ const STOP_WORDS = new Set([
   'tell', 'explain', 'please', 'thanks', 'hello', 'hi', 'chaim', 'briefly', 'more', 'figure', 'person',
   'sources', 'mention', 'around', 'key', 'figures', 'era', 'period', 'transition', 'chain', 'pass', 'passed',
   'role', 'history', 'jewish', 'sages', 'sage', 'happen', 'happened',
+  'student', 'students', 'teacher', 'teachers', 'book', 'books', 'work', 'works', 'write', 'wrote', 'written',
+  'say', 'says', 'said', 'talmud', 'gemara', 'mishnah', 'midrash', 'wife', 'husband', 'father', 'mother', 'son', 'children', 'family',
   'two', 'both', 'difference', 'differences', 'compare', 'comparison', 'site', 'website', 'page',
   'chart', 'charts', 'poster', 'posters', 'tree', 'trees', 'volume', 'volumes', 'guide', 'guides',
   'study', 'learning', 'encyclopedia', 'overview', 'navigation', 'cart', 'order', 'orders', 'price', 'cost',
 ]);
+
+const FOLLOW_UP_MARKER_RE =
+  /(?:^|[^א-תa-zA-Z0-9])(עליו|עליה|עליהם|שלו|שלה|שלהם|הוא|היא|הם|אשתו|בעלה|אביו|אמו|בנו|בניו|תלמידיו|תלמידים|תלמידות|רבותיו|רבו|ספריו|ספרים|חיבוריו|חיבורים|בגמרא|הגמרא|בתלמוד|במשנה|במדרש|him|her|his|their|he|she|students|teachers|books|works|gemara|talmud)(?=$|[^א-תa-zA-Z0-9])/i;
+
+const PREFER_TALMUD_RE = /(גמרא|תלמוד|gemara|talmud)/i;
+
+const FOREIGN_SCRIPT_RE = /[\u0600-\u06FF\u0400-\u04FF\u4E00-\u9FFF]/;
+
+function cleanLeakedSourceTags(text) {
+  return String(text || '')
+    .replace(/\s*\[S\d+(?:\s*,\s*S\d+)*\]/gi, '')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
 
 // Honorifics/titles allowed inside multi-word phrases (e.g., "רב שרירא", "רבי עקיבא")
 // but NEVER emitted as standalone single-word search keys (prevents "רב" matching "רב (אבא בר אייבו)").
@@ -265,11 +286,52 @@ function extractSearchTerms(message, pageContext) {
   const terms = Array.from(keywords).slice(0, 8);
   const nonHonorificMeaningful = meaningful.filter((t) => !SOLO_HONORIFICS.has(t.toLowerCase()));
   const sefariaQuery =
-    (nonHonorificMeaningful.length > 0 ? nonHonorificMeaningful.slice(0, 3).join(' ') : '') ||
     phrases[0] ||
+    (nonHonorificMeaningful.length > 0 ? nonHonorificMeaningful.slice(0, 3).join(' ') : '') ||
     (pageContext?.name ? String(pageContext.name) : '');
 
   return { terms, meaningful: nonHonorificMeaningful, sefariaQuery: sefariaQuery.trim() };
+}
+
+/**
+ * When a follow-up turn uses pronouns ("עליו", "שלו", "תלמידיו", "בגמרא") or names no new figure,
+ * carry over the active subject from recent history (checking user turns first, then assistant turns).
+ */
+function resolveSearchWithFollowUp(message, history, pageContext) {
+  const direct = extractSearchTerms(message, pageContext);
+  const needsCarryover =
+    history.length > 0 &&
+    (direct.terms.length === 0 || (FOLLOW_UP_MARKER_RE.test(message) && direct.meaningful.length === 0));
+
+  if (!needsCarryover) {
+    return direct;
+  }
+
+  // Scan recent user turns backwards first (most reliable for explicit figure names like "רבי עקיבא")
+  const userTurns = history.filter((h) => h.role === 'user').reverse();
+  const assistantTurns = history.filter((h) => h.role === 'assistant').reverse();
+
+  let carried = null;
+  for (const turn of [...userTurns, ...assistantTurns]) {
+    const extracted = extractSearchTerms(turn.text, null);
+    if (extracted.terms.length > 0) {
+      carried = extracted;
+      break;
+    }
+  }
+
+  if (!carried) return direct;
+
+  const mergedTerms = Array.from(new Set([...direct.terms, ...carried.terms])).slice(0, 8);
+  const mergedMeaningful = Array.from(new Set([...direct.meaningful, ...carried.meaningful]));
+  const mergedSefaria = direct.sefariaQuery || carried.sefariaQuery;
+
+  return {
+    terms: mergedTerms,
+    meaningful: mergedMeaningful,
+    sefariaQuery: mergedSefaria,
+    carriedOver: true,
+  };
 }
 
 // --- Formatting MongoDB Records into Concise Prompt Context ---
@@ -342,16 +404,82 @@ function formatPersonRecord(person, { lang = 'he', categories = [], ancestors = 
   }
 
   if (Array.isArray(person.relations) && person.relations.length) {
-    const rels = person.relations
-      .slice(0, detailed ? 18 : 8)
-      .map((r) => `${r.type}: ${pickLoc(r.name, lang)}${r.muvhak ? ' (talmid muvhak)' : ''}${r.uncertain ? ' (?)' : ''}`)
-      .filter((s) => !s.endsWith(': '));
-    if (rels.length) lines.push(`  Connections: ${rels.join('; ')}`);
+    const isHe = lang !== 'en';
+    const byType = new Map();
+    for (const r of person.relations) {
+      const nameStr = pickLoc(r.name, lang);
+      if (!nameStr) continue;
+      const suffix = `${r.muvhak ? (isHe ? ' (תלמיד מובהק)' : ' (talmid muvhak)') : ''}${r.uncertain ? ' (?)' : ''}`;
+      const list = byType.get(r.type) || [];
+      list.push(`${nameStr}${suffix}`);
+      byType.set(r.type, list);
+    }
+
+    const teachers = byType.get('teacher') || [];
+    if (teachers.length) {
+      lines.push(`  ${isHe ? 'רבותיו' : 'Teachers'}: ${teachers.join(', ')}`);
+    }
+
+    const students = byType.get('student') || [];
+    if (students.length) {
+      lines.push(`  ${isHe ? 'תלמידים באתר' : 'Students in our archive'}: ${students.join(', ')}`);
+    }
+
+    const familyLabels = isHe
+      ? {
+          father: 'אב',
+          mother: 'אם',
+          parent: 'הורה',
+          spouse: 'בן/בת זוג',
+          sibling: 'אח/אחות',
+          child: 'צאצא/ילד',
+          ancestor: 'אב קדמון',
+          descendant: 'צאצא',
+        }
+      : {
+          father: 'father',
+          mother: 'mother',
+          parent: 'parent',
+          spouse: 'spouse',
+          sibling: 'sibling',
+          child: 'child',
+          ancestor: 'ancestor',
+          descendant: 'descendant',
+        };
+    const familyParts = [];
+    for (const key of ['father', 'mother', 'parent', 'spouse', 'sibling', 'child', 'ancestor', 'descendant']) {
+      const items = byType.get(key);
+      if (items?.length) {
+        familyParts.push(`${familyLabels[key]}: ${items.join(', ')}`);
+      }
+    }
+    if (familyParts.length) {
+      lines.push(`  ${isHe ? 'בני משפחה' : 'Family'}: ${familyParts.join(' | ')}`);
+    }
+
+    const prophets = byType.get('prophet') || [];
+    if (prophets.length) {
+      lines.push(`  ${isHe ? 'נביאים בימיו' : 'Prophets in his days'}: ${prophets.join(', ')}`);
+    }
+    const kings = byType.get('king') || [];
+    if (kings.length) {
+      lines.push(`  ${isHe ? 'מלכים בימיו' : 'Kings in his days'}: ${kings.join(', ')}`);
+    }
+    const plugta = byType.get('plugta') || [];
+    if (plugta.length) {
+      lines.push(`  ${isHe ? 'בני פלוגתא' : 'Study partners / Disputants'}: ${plugta.join(', ')}`);
+    }
+    const related = byType.get('related') || [];
+    if (related.length) {
+      lines.push(
+        `  ${isHe ? 'ערכים קשורים באתר (כולל חיבורים/מאורעות)' : 'Related entries in our archive (incl. works/events)'}: ${related.join(', ')}`
+      );
+    }
   }
 
   const sources = (lang === 'en' && person.sourcesEn?.length ? person.sourcesEn : person.sources) || [];
   if (sources.length) {
-    lines.push(`  Cited sources in archive: ${sources.slice(0, 8).join('; ')}`);
+    lines.push(`  Cited sources in archive: ${sources.slice(0, 10).join('; ')}`);
   }
 
   const body =
@@ -359,7 +487,7 @@ function formatPersonRecord(person, { lang = 'he', categories = [], ancestors = 
     pickLoc(person.summary, lang) ||
     pickLoc(person.autoSummary, lang);
   if (body) {
-    lines.push(`  Article text: ${truncateText(body, detailed ? 1450 : 520)}`);
+    lines.push(`  Article text: ${truncateText(body, detailed ? 2200 : 850)}`);
   }
 
   return lines.join('\n');
@@ -593,10 +721,32 @@ async function searchArchive(terms, { lang = 'he', excludeSlug = '' } = {}) {
   });
 
   scoredPeople.sort((a, b) => b.score - a.score);
-  const topPeople = scoredPeople
+  const topPeopleRaw = scoredPeople
     .filter((x) => x.score >= 50)
     .slice(0, 4)
     .map((x) => x.person);
+
+  // Fully populate/resolve relations (including reverse lookups like students/children), offices, and categories
+  // for the top 2 matched figures so Chaim has the exact same complete data displayed on Study Guide pages
+  const topPeople = await Promise.all(
+    topPeopleRaw.map(async (p, idx) => {
+      if (idx >= 2) return p;
+      const [categoryDocs, relations, offices] = await Promise.all([
+        Array.isArray(p.categories) && p.categories.length
+          ? Category.find({ _id: { $in: p.categories } }).select('slug name').lean().catch(() => [])
+          : Promise.resolve([]),
+        resolveRelations(p).catch(() => p.relations || []),
+        resolveOffices(p).catch(() => p.offices || []),
+      ]);
+      return {
+        ...p,
+        relations,
+        offices,
+        _resolvedCategories: categoryDocs,
+        _detailed: idx === 0,
+      };
+    })
+  );
 
   return {
     people: topPeople,
@@ -650,7 +800,8 @@ function isTransientGeminiError(err) {
       (err.status === 503 ||
         err.status === 429 ||
         isTimeoutError(err) ||
-        err.isEmptyMaxTokens)
+        err.isEmptyMaxTokens ||
+        err.isForeignScript)
   );
 }
 
@@ -665,6 +816,7 @@ function isThinkingConfigRejection(err) {
 async function invokeGeminiOnce({
   apiKey,
   model,
+  lang = 'he',
   systemInstruction,
   history,
   userPrompt,
@@ -765,6 +917,13 @@ async function invokeGeminiOnce({
     throw err;
   }
 
+  let parsedResult = {
+    answer: cleanLeakedSourceTags(rawText),
+    pose: 'didYouKnow',
+    grounded: true,
+    usedSourceIds: [],
+  };
+
   try {
     const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
@@ -774,8 +933,8 @@ async function invokeGeminiOnce({
             .map((id) => String(id || '').replace(/[[\]\s]/g, '').toUpperCase())
             .filter(Boolean)
         : [];
-      return {
-        answer: parsed.answer.trim(),
+      parsedResult = {
+        answer: cleanLeakedSourceTags(parsed.answer),
         pose: VALID_POSES.has(parsed.pose) ? parsed.pose : 'didYouKnow',
         grounded: parsed.grounded !== false,
         usedSourceIds,
@@ -785,12 +944,20 @@ async function invokeGeminiOnce({
     // Fallback if model returned plain text
   }
 
-  return {
-    answer: rawText,
-    pose: 'didYouKnow',
-    grounded: true,
-    usedSourceIds: [],
-  };
+  // Server-side Unicode guard: reject foreign-script glitches (Arabic/Cyrillic/CJK) in Hebrew answers
+  if (lang === 'he' && FOREIGN_SCRIPT_RE.test(parsedResult.answer)) {
+    const badSample = parsedResult.answer.match(FOREIGN_SCRIPT_RE)?.[0] || '';
+    console.warn(
+      `[chaim-chat] Foreign script character "${badSample}" detected in Hebrew answer (model=${model}); retrying/falling back.`
+    );
+    const err = new Error('Foreign script detected in Hebrew answer');
+    err.model = model;
+    err.isForeignScript = true;
+    err.detail = `Matched foreign character "${badSample}"`;
+    throw err;
+  }
+
+  return parsedResult;
 }
 
 async function invokeModelSafely(params) {
@@ -815,12 +982,12 @@ function logGeminiAttemptError(attemptLabel, err) {
   );
 }
 
-async function callGemini({ apiKey, modelChain, systemInstruction, history, userPrompt }) {
+async function callGemini({ apiKey, modelChain, lang, systemInstruction, history, userPrompt }) {
   const chain = Array.isArray(modelChain) && modelChain.length ? modelChain : [DEFAULT_GEMINI_MODEL];
   let lastErr;
   let allTransient = true;
 
-  // Pass 1: try each configured model in order (primary uses 11s timeout, fallbacks 15s)
+  // Pass 1: try each configured model in order (primary uses 12s timeout, fallbacks 15s)
   for (let i = 0; i < chain.length; i += 1) {
     const model = chain[i];
     const isPrimary = i === 0;
@@ -829,7 +996,7 @@ async function callGemini({ apiKey, modelChain, systemInstruction, history, user
 
     if (!isPrimary) {
       console.warn(
-        `[chaim-chat] Falling back to ${model} (step ${i + 1}/${chain.length}) after ${lastErr?.status || 'timeout'}`
+        `[chaim-chat] Falling back to ${model} (step ${i + 1}/${chain.length}) after ${lastErr?.status || (lastErr?.isForeignScript ? 'foreign-script' : 'timeout')}`
       );
     }
 
@@ -837,6 +1004,7 @@ async function callGemini({ apiKey, modelChain, systemInstruction, history, user
       return await invokeModelSafely({
         apiKey,
         model,
+        lang,
         systemInstruction,
         history,
         userPrompt,
@@ -852,13 +1020,14 @@ async function callGemini({ apiKey, modelChain, systemInstruction, history, user
     }
   }
 
-  // Final retry on the fastest/primary model after ~1200ms if Pass 1 failed solely with transient 503/429/timeout
+  // Final retry on the fastest/primary model after ~1200ms if Pass 1 failed solely with transient 503/429/timeout/foreign-script
   if (allTransient && isTransientGeminiError(lastErr)) {
     await sleep(GEMINI_FINAL_RETRY_DELAY_MS);
     try {
       return await invokeModelSafely({
         apiKey,
         model: chain[0],
+        lang,
         systemInstruction,
         history,
         userPrompt,
@@ -975,11 +1144,18 @@ router.post('/', async (req, res) => {
     });
   }
 
-  const { terms, meaningful, sefariaQuery } = extractSearchTerms(message, pageContext);
-  const pureSiteQuestion = isPureSiteQuestion(message, {
-    meaningfulTerms: meaningful,
-    hasEntityContext: Boolean(pageContext?.slug),
-  });
+  const { terms, meaningful, sefariaQuery, carriedOver } = resolveSearchWithFollowUp(
+    message,
+    history,
+    pageContext
+  );
+  const preferTalmud = PREFER_TALMUD_RE.test(message);
+  const pureSiteQuestion =
+    !carriedOver &&
+    isPureSiteQuestion(message, {
+      meaningfulTerms: meaningful,
+      hasEntityContext: Boolean(pageContext?.slug),
+    });
 
   // Retrieve Priority #1 (MongoDB) and Priority #2 (Sefaria) in parallel
   // For pure site-overview/navigation questions, rely on chaimSiteContext and skip Sefaria & fuzzy figure lookups
@@ -994,7 +1170,7 @@ router.post('/', async (req, res) => {
         })),
     pureSiteQuestion || !sefariaQuery
       ? Promise.resolve([])
-      : searchSefariaClassic(sefariaQuery, { lang, limit: 4 }).catch(() => []),
+      : searchSefariaClassic(sefariaQuery, { lang, limit: 4, preferTalmud }).catch(() => []),
   ]);
 
   const matchedSitePages = matchSitePages(message);
@@ -1034,7 +1210,13 @@ router.post('/', async (req, res) => {
         url: `/encyclopedia/person/${p.slug}`,
         excerpt: truncateText(pickLoc(p.summary, lang) || pickLoc(p.autoSummary, lang), 140),
       });
-      archiveLines.push(`[${id}] ${formatPersonRecord(p, { lang, detailed: false })}`);
+      archiveLines.push(
+        `[${id}] ${formatPersonRecord(p, {
+          lang,
+          categories: p._resolvedCategories || [],
+          detailed: Boolean(p._detailed),
+        })}`
+      );
     }
     for (const c of archiveMatches.categories) {
       const id = registerSource({
@@ -1134,7 +1316,15 @@ router.post('/', async (req, res) => {
           .join(', ')}. Explain their role and transition directly using the sources.`
       : '';
 
+  const outfitReminder = buildActiveOutfitReminder({ lang, outfit });
+  const antiTagNote =
+    lang === 'en'
+      ? 'Reminder: NEVER write [S0]/[S1]/[S2] tags inside "answer"; put source IDs only in "usedSourceIds".'
+      : 'תזכורת: לעולם אל תכתוב תגיות [S0]/[S1]/[S2] בתוך "answer" — שים מזהי מקורות אך ורק ב-"usedSourceIds".';
+
   const userPrompt = [
+    outfitReminder,
+    antiTagNote,
     pageNote,
     eraFocusNote,
     contextSections.join('\n\n'),
@@ -1150,6 +1340,7 @@ router.post('/', async (req, res) => {
     const result = await callGemini({
       apiKey,
       modelChain,
+      lang,
       systemInstruction,
       history,
       userPrompt,

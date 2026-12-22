@@ -366,36 +366,38 @@ function extractHitExcerpt(hit) {
  * Searches Sefaria's public text search API and returns strictly filtered classic Torah passages.
  * Gracefully returns [] on timeout or network error so chat never breaks.
  */
-async function searchSefariaClassic(query, { lang = 'he', limit = 4 } = {}) {
+async function searchSefariaClassic(query, { lang = 'he', limit = 4, preferTalmud = false } = {}) {
   const cleanQuery = String(query || '').trim();
   if (cleanQuery.length < 2) return [];
 
-  const isChronology = isChronologyOrEraQuery(cleanQuery);
+  const isChronology = !preferTalmud && isChronologyOrEraQuery(cleanQuery);
   const effectiveQuery = buildSefariaSearchQuery(cleanQuery, isChronology);
 
-  const cacheKey = `${lang}|${isChronology ? 'chr' : 'std'}|${effectiveQuery.toLowerCase()}`;
+  const cacheKey = `${lang}|${preferTalmud ? 'tal' : isChronology ? 'chr' : 'std'}|${effectiveQuery.toLowerCase()}`;
   const cached = sefariaCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.results.slice(0, limit);
   }
 
   const hasHebrew = /[\u0590-\u05FF]/.test(effectiveQuery);
-  const filters = isChronology
-    ? [
-        'Responsa/Geonim',
-        'Halakhah/Mishneh Torah/Introduction',
-        'Midrash/Aggadah/Seder Olam Rabbah',
-        'Talmud/Bavli',
-      ]
-    : [
-        'Tanakh',
-        'Mishnah',
-        'Talmud',
-        'Tosefta',
-        'Midrash',
-        'Responsa/Geonim',
-        'Halakhah/Mishneh Torah/Introduction',
-      ];
+  const filters = preferTalmud
+    ? ['Talmud/Bavli', 'Talmud/Yerushalmi']
+    : isChronology
+      ? [
+          'Responsa/Geonim',
+          'Halakhah/Mishneh Torah/Introduction',
+          'Midrash/Aggadah/Seder Olam Rabbah',
+          'Talmud/Bavli',
+        ]
+      : [
+          'Tanakh',
+          'Mishnah',
+          'Talmud',
+          'Tosefta',
+          'Midrash',
+          'Responsa/Geonim',
+          'Halakhah/Mishneh Torah/Introduction',
+        ];
   const payload = {
     query: effectiveQuery,
     type: 'text',

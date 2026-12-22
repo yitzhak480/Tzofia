@@ -122,6 +122,11 @@ const ChaimChatModal = () => {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const requestSeqRef = useRef(0);
+  const selectedOutfitRef = useRef(selectedOutfit);
+
+  useEffect(() => {
+    selectedOutfitRef.current = selectedOutfit;
+  }, [selectedOutfit]);
 
   const isHe = lang !== 'en';
   const dir = isHe ? 'rtl' : 'ltr';
@@ -226,7 +231,7 @@ const ChaimChatModal = () => {
           body: {
             message: trimmed,
             lang: langKey,
-            outfit: selectedOutfit,
+            outfit: selectedOutfitRef.current,
             pageContext: effectivePageContext,
             history: historyPayload,
           },
@@ -272,7 +277,7 @@ const ChaimChatModal = () => {
         }
       }
     },
-    [langKey, selectedOutfit, isHe]
+    [langKey, isHe]
   );
 
   const handleSend = useCallback(
