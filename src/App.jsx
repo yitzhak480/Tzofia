@@ -14,7 +14,7 @@ import Gmara from './pages/Gmara';
 import About from './pages/About'; // הנה הייבוא של עמוד האודות
 import SiteSplash from './components/SiteSplash';
 import ScrollToTop from './components/ScrollToTop';
-import { ChaimFactModal, ChaimProvider, ChaimTourOverlay, ChaimWardrobeModal } from './components/chaim';
+import { ChaimChatModal, ChaimFactModal, ChaimProvider, ChaimTourOverlay, ChaimWardrobeModal } from './components/chaim';
 import './App.css';
 
 // The admin page (with its text editor) loads only when someone opens /admin.
@@ -73,6 +73,7 @@ function App() {
             <ChaimWardrobeModal />
             <ChaimTourOverlay />
             <ChaimFactModal />
+            <ChaimChatModal />
           </MainLayout>
         </ChaimProvider>
       </Router>

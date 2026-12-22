@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../../api';
 import {
   CHAIM_DEFAULT_OUTFIT,
@@ -29,6 +30,7 @@ function readStoredOutfit() {
 }
 
 export const ChaimProvider = ({ children }) => {
+  const location = useLocation();
   const initialOutfit = useMemo(() => readStoredOutfit(), []);
   const initialFact = useMemo(() => initSessionFact(CHAIM_SEED_FACTS), []);
 
@@ -45,6 +47,10 @@ export const ChaimProvider = ({ children }) => {
   const [wardrobeOpenedFromTour, setWardrobeOpenedFromTour] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [isFactOpen, setIsFactOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isChatExpanded, setIsChatExpanded] = useState(false);
+  const [chatEntityContext, setChatEntityContextState] = useState(null);
+  const [pendingChatPrompt, setPendingChatPrompt] = useState(null);
 
   // Load facts from backend API and gracefully fall back / merge with seed facts
   useEffect(() => {
@@ -86,12 +92,47 @@ export const ChaimProvider = ({ children }) => {
     }
   }, []);
 
+  const setChatEntityContext = useCallback((entity) => {
+    setChatEntityContextState(entity || null);
+  }, []);
+
+  const chatPageContext = useMemo(() => {
+    const route = location.pathname || '/';
+    let type = null;
+    let slug = '';
+
+    const personMatch = route.match(/^\/encyclopedia\/person\/([^/]+)\/?$/i);
+    const catMatch = route.match(/^\/encyclopedia\/([^/]+)\/?$/i);
+
+    if (personMatch) {
+      type = 'person';
+      slug = decodeURIComponent(personMatch[1]).toLowerCase();
+    } else if (catMatch && catMatch[1].toLowerCase() !== 'person') {
+      type = 'category';
+      slug = decodeURIComponent(catMatch[1]).toLowerCase();
+    }
+
+    const matchesEntity =
+      chatEntityContext &&
+      chatEntityContext.type === type &&
+      String(chatEntityContext.slug || '').toLowerCase() === slug;
+
+    return {
+      route,
+      type,
+      slug,
+      name: matchesEntity ? chatEntityContext.name || '' : '',
+    };
+  }, [location.pathname, chatEntityContext]);
+
   const closeAllPanels = useCallback(() => {
     setIsMenuOpen(false);
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
   }, []);
 
   const openMenu = useCallback(() => {
@@ -99,6 +140,8 @@ export const ChaimProvider = ({ children }) => {
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
     setIsMenuOpen(true);
   }, []);
 
@@ -111,12 +154,16 @@ export const ChaimProvider = ({ children }) => {
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
     setIsMenuOpen((prev) => !prev);
   }, []);
 
   const openWardrobe = useCallback((options = {}) => {
     setIsMenuOpen(false);
     setIsFactOpen(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
     setIsFirstTimeWardrobe(Boolean(options?.firstTime));
     setWardrobeOpenedFromTour(Boolean(options?.fromTour));
     setIsWardrobeOpen(true);
@@ -133,6 +180,8 @@ export const ChaimProvider = ({ children }) => {
     setIsWardrobeOpen(false);
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
     setIsFactOpen(true);
     setHasUnreadFact(false);
     writeSessionFactRead(true);
@@ -140,6 +189,42 @@ export const ChaimProvider = ({ children }) => {
 
   const closeFact = useCallback(() => {
     setIsFactOpen(false);
+  }, []);
+
+  const openChat = useCallback((options = {}) => {
+    setIsMenuOpen(false);
+    setIsWardrobeOpen(false);
+    setIsFirstTimeWardrobe(false);
+    setWardrobeOpenedFromTour(false);
+    setIsFactOpen(false);
+    setIsTourActive(false);
+    if (options?.expanded !== undefined) {
+      setIsChatExpanded(Boolean(options.expanded));
+    }
+    if (typeof options?.initialMessage === 'string' && options.initialMessage.trim()) {
+      setPendingChatPrompt({
+        id: Date.now(),
+        text: options.initialMessage.trim(),
+        pageContextOverride: options.pageContextOverride || null,
+      });
+    } else {
+      setPendingChatPrompt(null);
+    }
+    setIsChatOpen(true);
+  }, []);
+
+  const clearPendingChatPrompt = useCallback(() => {
+    setPendingChatPrompt(null);
+  }, []);
+
+  const closeChat = useCallback(() => {
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
+    setPendingChatPrompt(null);
+  }, []);
+
+  const toggleChatExpand = useCallback(() => {
+    setIsChatExpanded((prev) => !prev);
   }, []);
 
   const showAnotherFact = useCallback(() => {
@@ -157,6 +242,8 @@ export const ChaimProvider = ({ children }) => {
     setIsFirstTimeWardrobe(false);
     setWardrobeOpenedFromTour(false);
     setIsFactOpen(false);
+    setIsChatOpen(false);
+    setIsChatExpanded(false);
     setIsTourActive(true);
   }, []);
 
@@ -192,6 +279,14 @@ export const ChaimProvider = ({ children }) => {
       setIsTourActive,
       isFactOpen,
       setIsFactOpen,
+      isChatOpen,
+      setIsChatOpen,
+      isChatExpanded,
+      setIsChatExpanded,
+      chatPageContext,
+      setChatEntityContext,
+      pendingChatPrompt,
+      clearPendingChatPrompt,
       closeAllPanels,
       openMenu,
       closeMenu,
@@ -200,6 +295,9 @@ export const ChaimProvider = ({ children }) => {
       closeWardrobe,
       openFact,
       closeFact,
+      openChat,
+      closeChat,
+      toggleChatExpand,
       showAnotherFact,
       startTour,
       endTour,
@@ -218,6 +316,12 @@ export const ChaimProvider = ({ children }) => {
       wardrobeOpenedFromTour,
       isTourActive,
       isFactOpen,
+      isChatOpen,
+      isChatExpanded,
+      chatPageContext,
+      setChatEntityContext,
+      pendingChatPrompt,
+      clearPendingChatPrompt,
       closeAllPanels,
       openMenu,
       closeMenu,
@@ -226,6 +330,9 @@ export const ChaimProvider = ({ children }) => {
       closeWardrobe,
       openFact,
       closeFact,
+      openChat,
+      closeChat,
+      toggleChatExpand,
       showAnotherFact,
       startTour,
       endTour,

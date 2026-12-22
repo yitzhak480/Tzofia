@@ -1,6 +1,6 @@
 // POST /api/chaim-chat
 // Grounded, pose-reactive AI chat for Chaim (חיים) backed by:
-// Priority #1: Tzofia Art's Charts, Study Guide (MongoDB), ChaimFacts, and Site Context
+// Priority #1: Tzofia's Charts, Study Guide (MongoDB), ChaimFacts, and Site Context
 // Priority #2: Filtered Classic Torah Sources via Sefaria Public API
 // Priority #3: Second Temple context (Josephus) without ever contradicting Chazal or our charts.
 
@@ -31,6 +31,7 @@ const MAX_HISTORY_TURNS = 4;
 const RESPONSE_CACHE_TTL_MS = 10 * 60 * 1000;
 const RESPONSE_CACHE_MAX = 150;
 const GEMINI_TIMEOUT_MS = 15000;
+const GEMINI_PRIMARY_WITH_FALLBACK_TIMEOUT_MS = 7000;
 const GEMINI_RETRY_DELAY_MS = 800;
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
@@ -132,25 +133,82 @@ function truncateText(text, max = 1400) {
 }
 
 const STOP_WORDS = new Set([
-  // Hebrew common question & function words
+  // Hebrew common question, function, transition, and site-navigation/ambiguity words
   'מי', 'מה', 'מתי', 'איפה', 'היכן', 'איך', 'כיצד', 'למה', 'מדוע', 'האם', 'כמה', 'איזה', 'איזו', 'אילו',
-  'על', 'של', 'את', 'אל', 'עם', 'או', 'גם', 'רק', 'כל', 'זה', 'זו', 'זאת', 'אלה', 'אלו', 'כאן', 'שם',
+  'על', 'של', 'את', 'אל', 'מן', 'עם', 'או', 'גם', 'רק', 'כל', 'זה', 'זו', 'זאת', 'אלה', 'אלו', 'כאן', 'שם', 'פה',
   'הוא', 'היא', 'הם', 'הן', 'אני', 'אתה', 'אתם', 'אנחנו', 'לי', 'לך', 'לו', 'לה', 'לנו', 'שלו', 'שלה',
+  'שלהם', 'שלהן', 'שלנו', 'שלכם', 'אצלכם',
   'היה', 'היתה', 'הייתה', 'היו', 'יהיה', 'יש', 'אין', 'לא', 'כן', 'עוד', 'יותר', 'פחות', 'כמו', 'בין',
   'לפני', 'אחרי', 'בתוך', 'בגלל', 'כדי', 'אצל', 'עליו', 'עליה', 'עליהם', 'אותו', 'אותה', 'ממנו', 'ממנה',
-  'ספר', 'תספר', 'תסביר', 'הסבר', 'בקצרה', 'בבקשה', 'תודה', 'שלום', 'היי', 'חיים', 'תוכל', 'יכול',
-  'דמות', 'הדמות', 'הזה', 'הזו', 'תקופה', 'בתקופת', 'מקורות', 'מזכירים',
-  // English common question & function words
+  'ספר', 'תספר', 'תסביר', 'הסבר', 'בקצרה', 'בבקשה', 'תודה', 'שלום', 'היי', 'חיים', 'תוכל', 'יכול', 'אפשר',
+  'דמות', 'הדמות', 'דמויות', 'הזה', 'הזו', 'תקופה', 'התקופה', 'תקופת', 'בתקופת', 'תקופות', 'מקורות', 'מזכירים',
+  'מעבר', 'המעבר', 'עבר', 'עברה', 'עברו', 'עובר', 'עוברת', 'שלשלת', 'השלשלת', 'שינוי', 'השינוי',
+  'קרה', 'קרו', 'פעל', 'פעלו', 'עשה', 'עשו', 'תפקיד', 'תפקידם', 'חשיבות', 'חשיבותם', 'השפעה', 'השפיעו',
+  'התחיל', 'התחילה', 'הסתיים', 'הסתיימה', 'הגיע', 'הגיעו', 'התפתח', 'התפתחה', 'התרחש', 'התרחשה',
+  'היסטוריה', 'יהודית', 'יהודי', 'יהודים', 'יהדות', 'חכם', 'חכמים', 'חכמי', 'גדול', 'גדולים', 'גדולי',
+  'שני', 'שתי', 'שניהם', 'שתיהן', 'באתר', 'האתר', 'אתר', 'הבדל', 'ההבדל', 'הבדלים', 'שונה', 'שונים',
+  'אילן', 'האילן', 'אילנות', 'האילנות', 'פוסטר', 'פוסטרים', 'כרך', 'כרכים', 'חלק', 'חלקים',
+  'דף', 'הדף', 'עמוד', 'העמוד', 'לומדות', 'אנציקלופדיה', 'ניווט', 'עגלה', 'הזמנה', 'הזמנות', 'מחיר',
+  'עיקרי', 'עיקריים', 'מרכזי', 'מרכזיים', 'לעומת', 'מול', 'קשור', 'קשורים', 'ראשון', 'ראשונה', 'אחד', 'אחת',
+  // English common question, function, transition, and site-navigation/ambiguity words
   'who', 'what', 'when', 'where', 'how', 'why', 'which', 'whom', 'whose', 'does', 'did', 'do', 'is', 'are',
   'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'can', 'could', 'would', 'should', 'will',
   'the', 'a', 'an', 'and', 'or', 'but', 'of', 'in', 'on', 'at', 'to', 'for', 'from', 'with', 'about', 'by',
   'into', 'through', 'during', 'before', 'after', 'between', 'under', 'over', 'this', 'that', 'these', 'those',
   'he', 'she', 'it', 'they', 'him', 'her', 'them', 'his', 'their', 'me', 'my', 'you', 'your', 'we', 'our',
   'tell', 'explain', 'please', 'thanks', 'hello', 'hi', 'chaim', 'briefly', 'more', 'figure', 'person',
-  'sources', 'mention', 'around', 'key', 'figures',
+  'sources', 'mention', 'around', 'key', 'figures', 'era', 'period', 'transition', 'chain', 'pass', 'passed',
+  'role', 'history', 'jewish', 'sages', 'sage', 'happen', 'happened',
+  'two', 'both', 'difference', 'differences', 'compare', 'comparison', 'site', 'website', 'page',
+  'chart', 'charts', 'poster', 'posters', 'tree', 'trees', 'volume', 'volumes', 'guide', 'guides',
+  'study', 'learning', 'encyclopedia', 'overview', 'navigation', 'cart', 'order', 'orders', 'price', 'cost',
+]);
+
+// Honorifics/titles allowed inside multi-word phrases (e.g., "רב שרירא", "רבי עקיבא")
+// but NEVER emitted as standalone single-word search keys (prevents "רב" matching "רב (אבא בר אייבו)").
+const SOLO_HONORIFICS = new Set([
+  'רב', 'הרב', 'רבי', 'רבן', 'מר', 'מלך', 'המלך', 'נביא', 'הנביא', 'כהן', 'הכהן', 'גאון', 'הגאון',
+  'rabbi', 'rav', 'king', 'prophet', 'priest', 'gaon',
 ]);
 
 const HEBREW_PREFIX_RE = /^[הובכלמש]/;
+// Use literal Hebrew range (א-ת) instead of \u escapes so MongoDB's PCRE2 regex engine accepts it cleanly
+const NON_WORD_BOUNDARY = '[^א-תa-zA-Z0-9]';
+
+function buildWholeWordRegex(term) {
+  const clean = String(term || '').trim();
+  const isHe = /[\u0590-\u05FF]/.test(clean);
+  const prefix = isHe && clean.length >= 3 ? '[הובכלמש]?' : '';
+  return new RegExp(`(?:^|${NON_WORD_BOUNDARY})${prefix}${escapeRegex(clean)}(?=$|${NON_WORD_BOUNDARY})`, 'i');
+}
+
+function isHebrewStopwordOrPrefixed(token) {
+  if (STOP_WORDS.has(token)) return true;
+  if (/[\u0590-\u05FF]/.test(token) && token.length >= 4 && HEBREW_PREFIX_RE.test(token)) {
+    const stem = token.slice(1);
+    if (STOP_WORDS.has(stem)) return true;
+    // Handle double prefixes like "והאילנות" / "שבאילן" / "מהאתר" / "והתקופה"
+    if (stem.length >= 4 && HEBREW_PREFIX_RE.test(stem) && STOP_WORDS.has(stem.slice(1))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stripHebrewPrefix(token) {
+  if (!/[\u0590-\u05FF]/.test(token) || token.length < 4 || !HEBREW_PREFIX_RE.test(token)) {
+    return '';
+  }
+  let stem = token.slice(1);
+  // Handle double prefixes like "מהאמוראים" -> "אמוראים", "והסבוראים" -> "סבוראים", "לגאונים" -> "גאונים"
+  if (stem.length >= 4 && HEBREW_PREFIX_RE.test(stem) && /^[הובכלמש]/.test(token)) {
+    const doubleStem = stem.slice(1);
+    if (doubleStem.length >= 3 && !STOP_WORDS.has(doubleStem)) {
+      return doubleStem;
+    }
+  }
+  return stem.length >= 3 && !STOP_WORDS.has(stem) ? stem : '';
+}
 
 function extractSearchTerms(message, pageContext) {
   const cleaned = String(message || '')
@@ -164,14 +222,14 @@ function extractSearchTerms(message, pageContext) {
   for (const token of rawTokens) {
     const lower = token.toLowerCase();
     const isHe = /[\u0590-\u05FF]/.test(token);
-    if (STOP_WORDS.has(lower)) continue;
+    if (isHe ? isHebrewStopwordOrPrefixed(lower) : STOP_WORDS.has(lower)) continue;
     if (isHe && token.length < 2) continue;
     if (!isHe && token.length < 3) continue;
     meaningful.push(token);
   }
 
   const phrases = [];
-  // Bigrams from consecutive meaningful words (great for "דוד המלך", "רבי עקיבא", "King David")
+  // Bigrams from consecutive meaningful words (great for "דוד המלך", "רבי עקיבא", "רב שרירא", "King David")
   for (let i = 0; i < meaningful.length - 1 && phrases.length < 4; i += 1) {
     phrases.push(`${meaningful[i]} ${meaningful[i + 1]}`);
   }
@@ -179,13 +237,12 @@ function extractSearchTerms(message, pageContext) {
   const keywords = new Set();
   for (const p of phrases) keywords.add(p);
   for (const tok of meaningful) {
+    const lower = tok.toLowerCase();
+    if (SOLO_HONORIFICS.has(lower)) continue;
     keywords.add(tok);
-    // Add Hebrew stem without single-letter prefix (e.g., "לדוד" -> "דוד", "המלכים" -> "מלכים")
-    if (/[\u0590-\u05FF]/.test(tok) && tok.length >= 4 && HEBREW_PREFIX_RE.test(tok)) {
-      const stripped = tok.slice(1);
-      if (!STOP_WORDS.has(stripped) && stripped.length >= 3) {
-        keywords.add(stripped);
-      }
+    const stem = stripHebrewPrefix(tok);
+    if (stem && !SOLO_HONORIFICS.has(stem.toLowerCase())) {
+      keywords.add(stem);
     }
   }
 
@@ -195,12 +252,13 @@ function extractSearchTerms(message, pageContext) {
   }
 
   const terms = Array.from(keywords).slice(0, 8);
+  const nonHonorificMeaningful = meaningful.filter((t) => !SOLO_HONORIFICS.has(t.toLowerCase()));
   const sefariaQuery =
+    (nonHonorificMeaningful.length > 0 ? nonHonorificMeaningful.slice(0, 3).join(' ') : '') ||
     phrases[0] ||
-    (meaningful.length > 0 ? meaningful.slice(0, 3).join(' ') : '') ||
     (pageContext?.name ? String(pageContext.name) : '');
 
-  return { terms, sefariaQuery: sefariaQuery.trim() };
+  return { terms, meaningful: nonHonorificMeaningful, sefariaQuery: sefariaQuery.trim() };
 }
 
 // --- Formatting MongoDB Records into Concise Prompt Context ---
@@ -390,29 +448,44 @@ async function searchArchive(terms, { lang = 'he', excludeSlug = '' } = {}) {
     return { people: [], categories: [], facts: [] };
   }
 
-  const regexes = terms.slice(0, 6).map((t) => new RegExp(escapeRegex(t), 'i'));
+  const activeTerms = terms.slice(0, 8);
+  const wholeWordRegexes = activeTerms.map((t) => buildWholeWordRegex(t));
 
+  // Strictly match whole words on structured fields (NO loose substring matching across long HTML content)
   const personOr = [];
-  for (const re of regexes) {
+  for (const re of wholeWordRegexes) {
     personOr.push(
       { 'name.he': re },
       { 'name.en': re },
       { 'titles.he': re },
+      { 'titles.en': re },
       { 'roles.he': re },
+      { 'roles.en': re },
       { 'summary.he': re },
-      { 'content.he': re },
-      { 'content.en': re }
+      { 'summary.en': re }
     );
   }
 
   const catOr = [];
-  for (const re of regexes) {
-    catOr.push({ 'name.he': re }, { 'name.en': re }, { 'description.he': re }, { 'description.en': re });
+  for (const re of wholeWordRegexes) {
+    catOr.push(
+      { 'name.he': re },
+      { 'name.en': re },
+      { slug: re },
+      { 'description.he': re },
+      { 'description.en': re }
+    );
   }
 
   const factOr = [];
-  for (const re of regexes) {
-    factOr.push({ 'title.he': re }, { 'title.en': re }, { 'text.he': re }, { 'text.en': re }, { relatedTerms: re });
+  for (const re of wholeWordRegexes) {
+    factOr.push(
+      { 'title.he': re },
+      { 'title.en': re },
+      { 'text.he': re },
+      { 'text.en': re },
+      { relatedTerms: re }
+    );
   }
 
   const [rawPeople, rawCategories, rawFacts] = await Promise.all([
@@ -422,39 +495,101 @@ async function searchArchive(terms, { lang = 'he', excludeSlug = '' } = {}) {
       $or: personOr,
     })
       .select('slug name titles roles life offices period summary autoSummary content relations sources sourcesEn treeSpots')
-      .limit(18)
+      .limit(24)
       .lean(),
     Category.find({
       ...(excludeSlug ? { slug: { $ne: excludeSlug } } : {}),
       $or: catOr,
     })
       .select('slug name description')
-      .limit(6)
+      .limit(12)
       .lean(),
-    ChaimFact.find({ active: true, $or: factOr }).limit(5).lean(),
+    ChaimFact.find({ active: true, $or: factOr }).limit(6).lean(),
   ]);
 
-  // Rank people so direct name matches beat body-only mentions
-  const scoredPeople = rawPeople.map((p) => {
-    const nameHe = (p.name?.he || '').toLowerCase();
-    const nameEn = (p.name?.en || '').toLowerCase();
-    const summary = `${p.summary?.he || ''} ${p.summary?.en || ''}`.toLowerCase();
+  // 1. Score Categories — prioritize exact/whole-word name matches (e.g., סבוראים, אמוראים, גאונים)
+  const matchedEraTerms = new Set();
+  const scoredCategories = rawCategories.map((c) => {
+    const nameHe = (c.name?.he || '').trim();
+    const nameEn = (c.name?.en || '').trim();
+    const desc = `${c.description?.he || ''} ${c.description?.en || ''}`;
     let score = 0;
-    for (const term of terms) {
-      const t = term.toLowerCase();
-      if (nameHe === t || nameEn === t) score += 100;
-      else if (nameHe.includes(t) || nameEn.includes(t)) score += 45;
-      else if (summary.includes(t)) score += 12;
-      else score += 4;
+
+    for (let i = 0; i < activeTerms.length; i += 1) {
+      const term = activeTerms[i];
+      const re = wholeWordRegexes[i];
+      const tl = term.toLowerCase();
+      if (nameHe.toLowerCase() === tl || nameEn.toLowerCase() === tl || c.slug === tl) {
+        score += 130;
+        matchedEraTerms.add(tl);
+      } else if (re.test(nameHe) || re.test(nameEn)) {
+        score += 80;
+        matchedEraTerms.add(tl);
+      } else if (re.test(desc)) {
+        score += 18;
+      }
+    }
+    return { category: c, score };
+  });
+
+  scoredCategories.sort((a, b) => b.score - a.score);
+  const topCategories = scoredCategories
+    .filter((x) => x.score >= 60)
+    .slice(0, 3)
+    .map((x) => x.category);
+
+  // Enrich top matched era/group categories with sample key figures from that category
+  const enrichedCategories = await Promise.all(
+    topCategories.map(async (cat) => {
+      const samplePeople = await Person.find({ categories: cat._id, published: true })
+        .select('slug name life summary')
+        .sort({ order: 1 })
+        .limit(8)
+        .lean()
+        .catch(() => []);
+      return { ...cat, samplePeople };
+    })
+  );
+
+  // 2. Score People strictly — require whole-word name/title match; drop weak incidental single-word hits
+  const scoredPeople = rawPeople.map((p) => {
+    const nameHe = (p.name?.he || '').trim();
+    const nameEn = (p.name?.en || '').trim();
+    const titlesText = (p.titles || []).map((t) => `${t.he || ''} ${t.en || ''}`).join(' ');
+    const rolesText = (p.roles || []).map((r) => `${r.he || ''} ${r.en || ''}`).join(' ');
+    const summaryText = `${p.summary?.he || ''} ${p.summary?.en || ''}`;
+
+    let score = 0;
+    for (let i = 0; i < activeTerms.length; i += 1) {
+      const term = activeTerms[i];
+      const re = wholeWordRegexes[i];
+      const tl = term.toLowerCase();
+      const isPhrase = term.includes(' ');
+      const isEraWord = matchedEraTerms.has(tl);
+
+      if (nameHe.toLowerCase() === tl || nameEn.toLowerCase() === tl) {
+        score += 130;
+      } else if (re.test(nameHe) || re.test(nameEn)) {
+        // Don't let an era label like "(סבורא)" alone pull a random individual when the user asked about the era
+        score += isEraWord ? 20 : isPhrase ? 105 : 85;
+      } else if (re.test(titlesText) || re.test(rolesText)) {
+        score += isEraWord ? 10 : 30;
+      } else if (re.test(summaryText)) {
+        score += isEraWord ? 6 : 15;
+      }
     }
     return { person: p, score };
   });
 
   scoredPeople.sort((a, b) => b.score - a.score);
+  const topPeople = scoredPeople
+    .filter((x) => x.score >= 50)
+    .slice(0, 4)
+    .map((x) => x.person);
 
   return {
-    people: scoredPeople.slice(0, 4).map((x) => x.person),
-    categories: rawCategories.slice(0, 3),
+    people: topPeople,
+    categories: enrichedCategories,
     facts: rawFacts.slice(0, 3),
     lang,
   };
@@ -473,7 +608,14 @@ function isTimeoutError(err) {
   );
 }
 
-async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt }) {
+async function invokeGeminiOnce({
+  apiKey,
+  model,
+  systemInstruction,
+  history,
+  userPrompt,
+  timeoutMs = GEMINI_TIMEOUT_MS,
+}) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const contents = [];
@@ -506,8 +648,12 @@ async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, use
             enum: ['wave', 'didYouKnow', 'thinking', 'excited', 'pointing', 'scroll'],
           },
           grounded: { type: 'BOOLEAN' },
+          usedSourceIds: {
+            type: 'ARRAY',
+            items: { type: 'STRING' },
+          },
         },
-        required: ['answer', 'pose', 'grounded'],
+        required: ['answer', 'pose', 'grounded', 'usedSourceIds'],
       },
     },
   };
@@ -521,7 +667,7 @@ async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, use
         'x-goog-api-key': apiKey,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (networkErr) {
     const err = new Error(`Gemini network error: ${networkErr.message}`);
@@ -561,10 +707,16 @@ async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, use
     const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
     if (parsed && typeof parsed.answer === 'string' && parsed.answer.trim()) {
+      const usedSourceIds = Array.isArray(parsed.usedSourceIds)
+        ? parsed.usedSourceIds
+            .map((id) => String(id || '').replace(/[[\]\s]/g, '').toUpperCase())
+            .filter(Boolean)
+        : [];
       return {
         answer: parsed.answer.trim(),
         pose: VALID_POSES.has(parsed.pose) ? parsed.pose : 'didYouKnow',
         grounded: parsed.grounded !== false,
+        usedSourceIds,
       };
     }
   } catch {
@@ -575,6 +727,7 @@ async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, use
     answer: rawText,
     pose: 'didYouKnow',
     grounded: true,
+    usedSourceIds: [],
   };
 }
 
@@ -587,37 +740,29 @@ function logGeminiAttemptError(attemptLabel, err) {
 }
 
 async function callGemini({ apiKey, model, fallbackModel, systemInstruction, history, userPrompt }) {
+  const cleanFallback = String(fallbackModel || '').trim();
+  const hasFallback = Boolean(cleanFallback && cleanFallback !== model);
   let lastErr;
 
-  // Attempt 1 on primary model
+  // Attempt 1 on primary model (shorter 7s timeout when a fallback model is configured)
   try {
-    return await invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt });
+    return await invokeGeminiOnce({
+      apiKey,
+      model,
+      systemInstruction,
+      history,
+      userPrompt,
+      timeoutMs: hasFallback ? GEMINI_PRIMARY_WITH_FALLBACK_TIMEOUT_MS : GEMINI_TIMEOUT_MS,
+    });
   } catch (err) {
     lastErr = err;
     logGeminiAttemptError('attempt 1', err);
   }
 
-  // Retry primary model once after ~800ms on HTTP 503 or network timeout
-  if (lastErr.status === 503 || isTimeoutError(lastErr)) {
-    await sleep(GEMINI_RETRY_DELAY_MS);
-    try {
-      return await invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt });
-    } catch (err) {
-      lastErr = err;
-      logGeminiAttemptError('retry', err);
-    }
-  }
-
-  // Optional fallback model once if primary still fails with 503, 429, or timeout
-  const cleanFallback = String(fallbackModel || '').trim();
-  const shouldFallback =
-    cleanFallback &&
-    cleanFallback !== model &&
-    (lastErr.status === 503 || lastErr.status === 429 || isTimeoutError(lastErr));
-
-  if (shouldFallback) {
+  // If a fallback model is configured, jump straight to it on 503/429/timeout without waiting on a duplicate retry
+  if (hasFallback && (lastErr.status === 503 || lastErr.status === 429 || isTimeoutError(lastErr))) {
     console.warn(
-      `[chaim-chat] Falling back from ${model} to ${cleanFallback} after ${lastErr.status || 'timeout'}`
+      `[chaim-chat] Falling back immediately from ${model} to ${cleanFallback} after ${lastErr.status || 'timeout'}`
     );
     try {
       return await invokeGeminiOnce({
@@ -626,10 +771,30 @@ async function callGemini({ apiKey, model, fallbackModel, systemInstruction, his
         systemInstruction,
         history,
         userPrompt,
+        timeoutMs: GEMINI_TIMEOUT_MS,
       });
     } catch (err) {
       lastErr = err;
       logGeminiAttemptError('fallback', err);
+    }
+    throw lastErr;
+  }
+
+  // When no fallback model is configured, retry primary model once after ~800ms on 503 or timeout
+  if (!hasFallback && (lastErr.status === 503 || isTimeoutError(lastErr))) {
+    await sleep(GEMINI_RETRY_DELAY_MS);
+    try {
+      return await invokeGeminiOnce({
+        apiKey,
+        model,
+        systemInstruction,
+        history,
+        userPrompt,
+        timeoutMs: GEMINI_TIMEOUT_MS,
+      });
+    } catch (err) {
+      lastErr = err;
+      logGeminiAttemptError('retry', err);
     }
   }
 
@@ -728,47 +893,104 @@ router.post('/', async (req, res) => {
     });
   }
 
-  const { terms, sefariaQuery } = extractSearchTerms(message, pageContext);
-  const skipSefaria = isPureSiteQuestion(message) && !pageContext?.slug;
+  const { terms, meaningful, sefariaQuery } = extractSearchTerms(message, pageContext);
+  const pureSiteQuestion = isPureSiteQuestion(message, {
+    meaningfulTerms: meaningful,
+    hasEntityContext: Boolean(pageContext?.slug),
+  });
 
   // Retrieve Priority #1 (MongoDB) and Priority #2 (Sefaria) in parallel
+  // For pure site-overview/navigation questions, rely on chaimSiteContext and skip Sefaria & fuzzy figure lookups
   const [pageEntity, archiveMatches, sefariaHits] = await Promise.all([
     loadPageContextEntity(pageContext, lang).catch(() => null),
-    searchArchive(terms, { lang, excludeSlug: pageContext?.slug || '' }).catch(() => ({
-      people: [],
-      categories: [],
-      facts: [],
-    })),
-    skipSefaria || !sefariaQuery
+    pureSiteQuestion || terms.length === 0
+      ? Promise.resolve({ people: [], categories: [], facts: [] })
+      : searchArchive(terms, { lang, excludeSlug: pageContext?.slug || '' }).catch(() => ({
+          people: [],
+          categories: [],
+          facts: [],
+        })),
+    pureSiteQuestion || !sefariaQuery
       ? Promise.resolve([])
       : searchSefariaClassic(sefariaQuery, { lang, limit: 4 }).catch(() => []),
   ]);
 
   const matchedSitePages = matchSitePages(message);
 
-  // Assemble grounded prompt context strictly in priority order
+  // Number every candidate source snippet ([S0], [S1], ...) and map IDs -> verified server-built chips
+  const sourceRegistry = new Map();
+  const urlToSourceId = new Map();
+  let sourceSeq = 0;
+
+  const registerSource = (chip) => {
+    if (!chip || !chip.url) return null;
+    if (urlToSourceId.has(chip.url)) {
+      return urlToSourceId.get(chip.url);
+    }
+    const id = `S${sourceSeq++}`;
+    sourceRegistry.set(id, chip);
+    urlToSourceId.set(chip.url, id);
+    return id;
+  };
+
+  // Assemble grounded prompt context strictly in priority order with [S#] source IDs
   const contextSections = [];
 
   if (pageEntity?.contextBlock) {
+    const id = registerSource(pageEntity.sourceChip);
     contextSections.push(
-      `=== PRIORITY #1A: CURRENT PAGE IN STUDY GUIDE (לומדות האילן) ===\n${pageEntity.contextBlock}`
+      `=== PRIORITY #1A: CURRENT PAGE IN STUDY GUIDE (לומדות האילן) ===\n[${id}] ${pageEntity.contextBlock}`
     );
   }
 
   if (archiveMatches.people.length || archiveMatches.categories.length || archiveMatches.facts.length) {
     const archiveLines = [];
     for (const p of archiveMatches.people) {
-      archiveLines.push(formatPersonRecord(p, { lang, detailed: false }));
+      const id = registerSource({
+        label: pickLoc(p.name, lang),
+        type: 'study-guide',
+        url: `/encyclopedia/person/${p.slug}`,
+        excerpt: truncateText(pickLoc(p.summary, lang) || pickLoc(p.autoSummary, lang), 140),
+      });
+      archiveLines.push(`[${id}] ${formatPersonRecord(p, { lang, detailed: false })}`);
     }
     for (const c of archiveMatches.categories) {
+      const id = registerSource({
+        label: pickLoc(c.name, lang),
+        type: 'study-guide',
+        url: `/encyclopedia/${c.slug}`,
+        excerpt: truncateText(pickLoc(c.description, lang), 140),
+      });
       const desc = truncateText(pickLoc(c.description, lang), 260);
+      const sampleNames = (c.samplePeople || [])
+        .map((sp) => {
+          const spName = pickLoc(sp.name, lang);
+          const yrs = formatYears(sp.life);
+          return yrs ? `${spName} (${yrs})` : spName;
+        })
+        .filter(Boolean);
+      const sampleLine = sampleNames.length ? ` | Key figures in archive: ${sampleNames.join(', ')}` : '';
       archiveLines.push(
-        `• Category: ${pickLoc(c.name, lang)} [URL: /encyclopedia/${c.slug}]${desc ? ` — ${desc}` : ''}`
+        `[${id}] • Era / Category: ${pickLoc(c.name, lang)} [URL: /encyclopedia/${c.slug}]${desc ? ` — ${desc}` : ''}${sampleLine}`
       );
     }
     for (const f of archiveMatches.facts) {
+      const factSlug = String(f.relatedSlug || '').trim().toLowerCase();
+      const factUrl = factSlug
+        ? f.relatedType === 'category'
+          ? `/encyclopedia/${factSlug}`
+          : `/encyclopedia/person/${factSlug}`
+        : null;
+      const id = factUrl
+        ? registerSource({
+            label: pickLoc(f.title, lang),
+            type: 'study-guide',
+            url: factUrl,
+            excerpt: truncateText(pickLoc(f.text, lang), 140),
+          })
+        : null;
       archiveLines.push(
-        `• Did You Know Fact: ${pickLoc(f.title, lang)} — ${pickLoc(f.text, lang)}`
+        `${id ? `[${id}] ` : ''}• Did You Know Fact: ${pickLoc(f.title, lang)} — ${pickLoc(f.text, lang)}`
       );
     }
     contextSections.push(
@@ -776,12 +998,43 @@ router.post('/', async (req, res) => {
     );
   }
 
-  contextSections.push(`=== PRIORITY #1C: TZOFIA ART WEBSITE & CHARTS ===\n${getSiteContext(lang)}`);
+  // Register matched Tzofia site pages (or default /tree when answering a pure site question without specific match)
+  const sitePagesToRegister =
+    matchedSitePages.length > 0
+      ? matchedSitePages.slice(0, 3)
+      : pureSiteQuestion
+        ? [{ url: '/tree', label: { he: 'אילנות היוחסין שלנו', en: 'Our Family Trees' } }]
+        : [];
+  const sitePageTags = sitePagesToRegister.map((sitePage) => {
+    const id = registerSource({
+      label: sitePage.label[isHe ? 'he' : 'en'],
+      type: 'site',
+      url: sitePage.url,
+      excerpt: '',
+    });
+    return `[${id}] ${sitePage.label[isHe ? 'he' : 'en']} (${sitePage.url})`;
+  });
+
+  contextSections.push(
+    [
+      '=== PRIORITY #1C: TZOFIA WEBSITE & CHARTS ===',
+      sitePageTags.length ? `Site source IDs: ${sitePageTags.join(' | ')}` : '',
+      getSiteContext(lang),
+    ]
+      .filter(Boolean)
+      .join('\n')
+  );
 
   if (sefariaHits.length) {
-    const sefariaLines = sefariaHits.map(
-      (hit, i) => `${i + 1}. ${hit.label} (${hit.ref}) [${hit.path}]: "${hit.excerpt}"`
-    );
+    const sefariaLines = sefariaHits.map((hit) => {
+      const id = registerSource({
+        label: hit.label,
+        type: 'sefaria',
+        url: hit.url,
+        excerpt: hit.excerpt,
+      });
+      return `[${id}] ${hit.label} (${hit.ref}) [${hit.path}]: "${hit.excerpt}"`;
+    });
     contextSections.push(
       `=== PRIORITY #2: RETRIEVED CLASSIC TORAH SOURCES (SEFARIA) ===\n${sefariaLines.join('\n')}`
     );
@@ -795,8 +1048,17 @@ router.post('/', async (req, res) => {
     ? `Visitor is currently viewing route: ${pageContext.route}${pageContext.name ? ` (${pageContext.name})` : ''}.`
     : '';
 
+  const eraFocusNote =
+    archiveMatches.categories.length > 0 && archiveMatches.people.length === 0
+      ? `Focus guidance: The visitor asked about the era/group(s): ${archiveMatches.categories
+          .map((c) => pickLoc(c.name, lang))
+          .filter(Boolean)
+          .join(', ')}. Directly explain their role and historical transition clearly based on the provided archive and classic sources (not merely dropping a word in passing).`
+      : '';
+
   const userPrompt = [
     pageNote,
+    eraFocusNote,
     contextSections.join('\n\n'),
     '',
     `=== VISITOR QUESTION ===\n${message}`,
@@ -818,57 +1080,16 @@ router.post('/', async (req, res) => {
       userPrompt,
     });
 
-    // Build verified source chips ONLY from records actually retrieved in this pipeline
+    // Strictly filter returned sources to ONLY validated usedSourceIds reported by Gemini
     const sources = [];
     const seenUrls = new Set();
-    const pushSource = (item) => {
-      if (!item || !item.url || seenUrls.has(item.url) || sources.length >= 5) return;
-      seenUrls.add(item.url);
-      sources.push(item);
-    };
-
-    if (pageEntity?.sourceChip) {
-      pushSource(pageEntity.sourceChip);
-    }
-
-    for (const p of archiveMatches.people.slice(0, 2)) {
-      pushSource({
-        label: pickLoc(p.name, lang),
-        type: 'study-guide',
-        url: `/encyclopedia/person/${p.slug}`,
-        excerpt: truncateText(pickLoc(p.summary, lang) || pickLoc(p.autoSummary, lang), 140),
-      });
-    }
-
-    if (sources.length < 3) {
-      for (const c of archiveMatches.categories.slice(0, 1)) {
-        pushSource({
-          label: pickLoc(c.name, lang),
-          type: 'study-guide',
-          url: `/encyclopedia/${c.slug}`,
-          excerpt: truncateText(pickLoc(c.description, lang), 140),
-        });
-      }
-    }
-
-    for (const sitePage of matchedSitePages.slice(0, 2)) {
-      pushSource({
-        label: sitePage.label[isHe ? 'he' : 'en'],
-        type: 'site',
-        url: sitePage.url,
-        excerpt: '',
-      });
-    }
-
-    if (result.grounded) {
-      for (const hit of sefariaHits.slice(0, 2)) {
-        pushSource({
-          label: hit.label,
-          type: 'sefaria',
-          url: hit.url,
-          excerpt: hit.excerpt,
-        });
-      }
+    for (const rawId of result.usedSourceIds || []) {
+      const chip = sourceRegistry.get(rawId);
+      if (!chip || !chip.url || seenUrls.has(chip.url)) continue;
+      if (chip.type === 'sefaria' && !result.grounded) continue;
+      seenUrls.add(chip.url);
+      sources.push(chip);
+      if (sources.length >= 5) break;
     }
 
     const finalPose = !result.grounded

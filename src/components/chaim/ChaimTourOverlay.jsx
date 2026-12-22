@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { FaChevronLeft, FaChevronRight, FaHistory, FaTimes } from 'react-icons/fa';
+import { FaChevronLeft, FaChevronRight, FaCommentDots, FaHistory, FaTimes } from 'react-icons/fa';
 import { CartContext } from '../../context/context';
 import { useChaim } from './ChaimContext';
 import { CHAIM_EASEL_PROPS, getTourStepsForPath, resolveTourStepText } from './tourSteps';
@@ -90,6 +90,7 @@ const ChaimTourSession = ({ pathname }) => {
     selectedOutfit,
     isWardrobeOpen,
     openWardrobe,
+    openChat,
     endTour,
   } = useChaim();
 
@@ -134,6 +135,11 @@ const ChaimTourSession = ({ pathname }) => {
   const handleSwitchEra = useCallback(() => {
     openWardrobe({ firstTime: false, fromTour: true });
   }, [openWardrobe]);
+
+  const handleOpenChatFromTour = useCallback(() => {
+    endTour();
+    openChat();
+  }, [endTour, openChat]);
 
   const syncLayout = useCallback(() => {
     if (isWardrobeOpen || !activeStep) return;
@@ -515,6 +521,18 @@ const ChaimTourSession = ({ pathname }) => {
                 aria-label={isHe ? 'דלג על הסיור' : 'Skip tour'}
               >
                 <span>{isHe ? 'דלג' : 'Skip'}</span>
+              </button>
+            )}
+
+            {isLast && (
+              <button
+                type="button"
+                className="chaim-btn chaim-btn--secondary chaim-tour-nav-btn chaim-tour-chat-btn"
+                onClick={handleOpenChatFromTour}
+                aria-label={isHe ? 'שיחה עם חיים' : 'Chat with Chaim'}
+              >
+                <FaCommentDots aria-hidden="true" className="chaim-tour-nav-icon" />
+                <span>{isHe ? 'שיחה עם חיים' : 'Chat with Chaim'}</span>
               </button>
             )}
 

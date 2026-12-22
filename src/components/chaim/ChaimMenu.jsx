@@ -20,6 +20,7 @@ const ChaimMenu = ({ anchorRef }) => {
     closeMenu,
     openWardrobe,
     openFact,
+    openChat,
     startTour,
   } = useChaim();
 
@@ -137,6 +138,27 @@ const ChaimMenu = ({ anchorRef }) => {
             </span>
             <span className="chaim-menu-item-desc">
               {isHe ? 'היכרות קצרה עם מה שכאן' : 'Guided walkthrough of this page'}
+            </span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="menuitem"
+          className="chaim-menu-item"
+          onClick={() => openChat()}
+        >
+          <span className="chaim-menu-item-icon" aria-hidden="true">
+            <ChaimProp prop="question" size={32} decorative />
+          </span>
+          <span className="chaim-menu-item-text">
+            <span className="chaim-menu-item-label">
+              {isHe ? 'שיחה עם חיים' : 'Chat with Chaim'}
+            </span>
+            <span className="chaim-menu-item-desc">
+              {isHe
+                ? 'שאלו על האילנות, הדמויות ומקורות התורה'
+                : 'Ask about our charts, figures & Torah sources'}
             </span>
           </span>
         </button>

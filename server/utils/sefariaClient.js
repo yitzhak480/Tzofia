@@ -141,6 +141,79 @@ const CLASSIC_COMMENTATOR_PATTERNS = [
   /תרגום/,
 ];
 
+// Late minor/homiletic Midrash anthologies that frequently produce noisy incidental keyword hits
+const NOISY_MIDRASH_PATTERNS = [
+  /\bmidrash lekach tov\b/i,
+  /מדרש לקח טוב/,
+  /\bmidrash sekhel tov\b/i,
+  /מדרש שכל טוב/,
+  /\bmidrash mishlei\b/i,
+  /מדרש משלי/,
+  /\bmidrash aggadah\b/i,
+  /\blekach tov\b/i,
+];
+
+// Queries about era transitions / Jewish chronology should prioritize chronological works over verse homilies
+const CHRONOLOGY_QUERY_RE =
+  /(סבורא|סבוראי|סבוראים|אמורא|אמוראים|גאון|גאונים|תנא|תנאים|זוגות|שלשלת|סדר הדורות|חתימת התלמוד|חתימת המשנה|סדר עולם|איגרת רב שרירא|שרירא|savoraim|saboraim|amoraim|geonim|tannaim|zugot|chain of tradition|chronology|timeline|sealing of the talmud|sealing of the mishnah)/i;
+
+const HEBREW_NIKKUD_RE = /[\u0591-\u05C7]/g;
+
+function stripNikkud(text) {
+  return String(text || '').replace(HEBREW_NIKKUD_RE, '');
+}
+
+function isChronologyOrEraQuery(query) {
+  return CHRONOLOGY_QUERY_RE.test(String(query || ''));
+}
+
+function buildSefariaSearchQuery(cleanQuery, isChronology) {
+  // Iggeret Rav Sherira Gaon refers to the Savoraim as "סבוראי" / "רבנן סבוראי"
+  if (isChronology && /סבוראים|סבורא/.test(cleanQuery)) {
+    return 'רבנן סבוראי';
+  }
+  if (isChronology && /savoraim|saboraim/i.test(cleanQuery)) {
+    return 'Savoraim';
+  }
+  return cleanQuery;
+}
+
+function extractQueryCheckTerms(query) {
+  return stripNikkud(query)
+    .toLowerCase()
+    .replace(/[״"“”׳'’`?!.,;:()[\]{}/\\—–-]+/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+}
+
+/**
+ * Ensures the Sefaria hit's excerpt genuinely discusses the query's core topic
+ * rather than matching a single incidental word in an unrelated passage.
+ */
+function isRelevantHitExcerpt(excerpt, queryTerms, { priority, pathStr }) {
+  if (!excerpt || queryTerms.length === 0) return false;
+  const normExcerpt = stripNikkud(excerpt).toLowerCase();
+  const normMeta = `${normExcerpt} ${String(pathStr || '').toLowerCase()}`;
+
+  let matchedCount = 0;
+  for (const term of queryTerms) {
+    // Allow minor Hebrew morphological stem match (first 4 chars for >= 5-char words, e.g. סבוראים -> סבורא)
+    const stem = /[\u0590-\u05FF]/.test(term) && term.length >= 5 ? term.slice(0, term.length - 1) : term;
+    if (normMeta.includes(term) || (stem.length >= 4 && normMeta.includes(stem))) {
+      matchedCount += 1;
+    }
+  }
+
+  // Chronological classics (Iggeret Rav Sherira Gaon, Seder Olam, Rambam Intro) match cleanly on 1 core term
+  if (priority === 1) return matchedCount >= 1;
+  // Single-term query: require the core term to appear in the excerpt
+  if (queryTerms.length === 1) return matchedCount >= 1;
+  // Multi-term query: require at least 2 matching terms (or 1 if it's a core Tanakh/Talmud primary text matching the main phrase)
+  if (matchedCount >= 2) return true;
+  if (priority === 2 && matchedCount >= 1 && queryTerms.length <= 2) return true;
+  return false;
+}
+
 function stripHtml(value) {
   return String(value || '')
     .replace(/<[^>]+>/g, ' ')
@@ -206,6 +279,10 @@ function classifySefariaSource(source = {}) {
     if (re.test(combinedMeta)) {
       return { allowed: false, priority: 99 };
     }
+  }
+  // Exclude noisy late homiletic midrashim (e.g. Midrash Lekach Tov, Midrash Mishlei)
+  if (NOISY_MIDRASH_PATTERNS.some((re) => re.test(combinedMeta))) {
+    return { allowed: false, priority: 99 };
   }
   // Reject Steinsaltz / academic modern commentary versions
   if (/\bcommentary\b/i.test(pathStr) && /\b(steinsaltz|jps|koren|academic|modern)\b/i.test(versionTitle)) {
@@ -293,27 +370,37 @@ async function searchSefariaClassic(query, { lang = 'he', limit = 4 } = {}) {
   const cleanQuery = String(query || '').trim();
   if (cleanQuery.length < 2) return [];
 
-  const cacheKey = `${lang}|${cleanQuery.toLowerCase()}`;
+  const isChronology = isChronologyOrEraQuery(cleanQuery);
+  const effectiveQuery = buildSefariaSearchQuery(cleanQuery, isChronology);
+
+  const cacheKey = `${lang}|${isChronology ? 'chr' : 'std'}|${effectiveQuery.toLowerCase()}`;
   const cached = sefariaCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.results.slice(0, limit);
   }
 
-  const hasHebrew = /[\u0590-\u05FF]/.test(cleanQuery);
-  const filters = [
-    'Tanakh',
-    'Mishnah',
-    'Talmud',
-    'Tosefta',
-    'Midrash',
-    'Responsa/Geonim',
-    'Halakhah/Mishneh Torah/Introduction',
-  ];
+  const hasHebrew = /[\u0590-\u05FF]/.test(effectiveQuery);
+  const filters = isChronology
+    ? [
+        'Responsa/Geonim',
+        'Halakhah/Mishneh Torah/Introduction',
+        'Midrash/Aggadah/Seder Olam Rabbah',
+        'Talmud/Bavli',
+      ]
+    : [
+        'Tanakh',
+        'Mishnah',
+        'Talmud',
+        'Tosefta',
+        'Midrash',
+        'Responsa/Geonim',
+        'Halakhah/Mishneh Torah/Introduction',
+      ];
   const payload = {
-    query: cleanQuery,
+    query: effectiveQuery,
     type: 'text',
     field: hasHebrew ? 'naive_lemmatizer' : 'exact',
-    slop: 10,
+    slop: isChronology ? 4 : 8,
     size: 28,
     source_proj: true,
     filters,
@@ -338,6 +425,7 @@ async function searchSefariaClassic(query, { lang = 'he', limit = 4 } = {}) {
 
     const data = await res.json();
     const rawHits = data?.hits?.hits || [];
+    const queryCheckTerms = extractQueryCheckTerms(effectiveQuery);
 
     const seenRefs = new Set();
     const filtered = [];
@@ -352,7 +440,10 @@ async function searchSefariaClassic(query, { lang = 'he', limit = 4 } = {}) {
       if (!ref || seenRefs.has(refKey)) continue;
 
       const excerpt = extractHitExcerpt(hit);
-      if (!excerpt) continue;
+      const pathStr = extractCategorySegments(src).join(' / ');
+      if (!isRelevantHitExcerpt(excerpt, queryCheckTerms, { priority: verdict.priority, pathStr })) {
+        continue;
+      }
 
       seenRefs.add(refKey);
       const heRef = String(src.heRef || '').trim();
@@ -365,7 +456,7 @@ async function searchSefariaClassic(query, { lang = 'he', limit = 4 } = {}) {
         type: 'sefaria',
         url,
         excerpt,
-        path: extractCategorySegments(src).join(' / '),
+        path: pathStr,
         priority: verdict.priority,
         langMatch: src.lang === lang ? 1 : 0,
         rank: Number(src.pagesheetrank || 0),

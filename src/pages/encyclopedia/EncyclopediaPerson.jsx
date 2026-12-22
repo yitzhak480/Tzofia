@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
@@ -10,6 +10,7 @@ import LoadingState from '../../components/encyclopedia/LoadingState';
 import FamilyTree from '../../components/encyclopedia/FamilyTree';
 import { TreeHighlight, TreeZoom } from '../../components/encyclopedia/TreeViews';
 import { cardSummary, familyTitle, successionOf, textDir, yearsText } from '../../components/encyclopedia/personFormat';
+import { ChaimSprite, useChaim } from '../../components/chaim';
 import { treeById } from '../../data/trees';
 import { CartContext } from '../../context/context';
 import { tr, useApi } from '../../api';
@@ -46,11 +47,18 @@ const Succession = ({ label, list, lang }) =>
 const EncyclopediaPerson = () => {
   const { slug } = useParams();
   const { lang } = useContext(CartContext);
+  const { openChat, selectedOutfit, setChatEntityContext } = useChaim();
   const he = lang === 'he';
   const { data, loading, error } = useApi(`/people/${encodeURIComponent(slug)}`);
 
   const person = data?.person;
   const name = person ? tr(person.name, lang) : '';
+
+  useEffect(() => {
+    if (!person) return undefined;
+    setChatEntityContext({ type: 'person', slug, name });
+    return () => setChatEntityContext(null);
+  }, [person, slug, name, setChatEntityContext]);
   const articleHtml = useMemo(
     () => (person ? DOMPurify.sanitize(tr(person.content, lang)) : ''),
     [person, lang]
@@ -141,6 +149,16 @@ const EncyclopediaPerson = () => {
           <PageTitle dir={textDir(name)}>{name}</PageTitle>
           <div data-chaim-target="encyc-breadcrumbs">
             <Breadcrumbs categories={data.ancestors} current={name} />
+          </div>
+          <div className="chaim-ask-figure-wrap">
+            <button
+              type="button"
+              className="chaim-ask-figure-btn"
+              onClick={() => openChat()}
+            >
+              <ChaimSprite outfit={selectedOutfit} pose="wave" size={28} decorative />
+              <span>{he ? 'שאל את חיים על הדמות הזו' : 'Ask Chaim about this figure'}</span>
+            </button>
           </div>
         </section>
 

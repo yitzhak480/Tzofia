@@ -19,6 +19,7 @@ export { default as ChaimMenu } from './ChaimMenu';
 export { default as ChaimWardrobeModal } from './ChaimWardrobeModal';
 export { default as ChaimTourOverlay } from './ChaimTourOverlay';
 export { default as ChaimFactModal } from './ChaimFactModal';
+export { default as ChaimChatModal } from './ChaimChatModal';
 export {
   CHAIM_EASEL_PROPS,
   tourStepsByRoute,

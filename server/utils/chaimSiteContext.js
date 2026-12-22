@@ -1,8 +1,8 @@
-// Verified real copy and structure of the Tzofia Art (צופיה ארט) website.
+// Verified real copy and structure of the Tzofia (צופיה) website.
 // Contains ONLY facts present in the live site pages and translations — never invented prices or policies.
 
 const SITE_CONTEXT_HE = `
-מידע מאומת על אתר "צופיה ארט" (Tzofia Art — https://www.tzofia.art):
+מידע מאומת על אתר "צופיה" (Tzofia — https://www.tzofia.art):
 - מהות האתר: אמנות יהודית, אילנות יוחסין היסטוריים ויזואליים ולימוד תולדות עם ישראל לאורך כ-4,800 שנה — מאדם הראשון ועד סוף תקופת הגאונים.
 - שני האילנות המודפסים שלנו (עמוד סקירה: /tree):
   1. חלק א׳ — אילן יוחסין תנ״כי ותורני: מאדם הראשון ועד רבי יהודה הנשיא (/Biblical):
@@ -24,7 +24,7 @@ const SITE_CONTEXT_HE = `
 `.trim();
 
 const SITE_CONTEXT_EN = `
-Verified information about the Tzofia Art website (https://www.tzofia.art):
+Verified information about the Tzofia website (https://www.tzofia.art):
 - Mission: Jewish art, visual historical family trees, and learning Jewish history spanning ~4,800 years — from Adam to the end of the Geonic era.
 - Our two printed family-tree charts (overview page: /tree):
   1. Volume 1 — Biblical & Torah Family Tree: From Adam to Rabbi Yehuda HaNasi (/Biblical):
@@ -98,10 +98,31 @@ function matchSitePages(message = '') {
 }
 
 const PURE_SITE_RE =
-  /(מחיר|כמה עולה|להזמין|הזמנה|משלוח|עגלה|פייבוקס|פייפאל|תשלום|גודל הפוסטר|מידות הפוסטר|צופיה|מי בנה את האתר|מי הקים|יצחק צופיוף|המלצות רבנים|ארון הבגדים|תלבושות|price|how much|order|shipping|cart|paybox|paypal|poster size|tzofia|who built|who made this site|outfit|wardrobe)/i;
+  /(מחיר|כמה עולה|להזמין|הזמנה|משלוח|עגלה|פייבוקס|פייפאל|תשלום|גודל הפוסטר|מידות הפוסטר|צופיה|מי בנה את האתר|מי הקים|יצחק צופיוף|המלצות רבנים|ארון הבגדים|תלבושות|שני האילנות|שני הכרכים|בין האילנות|האילנות באתר|מה יש באתר|איך האתר|איך משתמשים|לומדות האילן|סיור באתר|price|how much|order|shipping|cart|paybox|paypal|poster size|tzofia|who built|who made this site|outfit|wardrobe|two charts|two trees|between the (?:two )?(?:charts|trees|volumes)|what is on this site|study guide overview|tree learning guides|how to use)/i;
 
-function isPureSiteQuestion(message = '') {
-  return PURE_SITE_RE.test(String(message || ''));
+function isPureSiteQuestion(message = '', { meaningfulTerms = [], hasEntityContext = false } = {}) {
+  if (hasEntityContext) return false;
+  const text = String(message || '').trim();
+  if (!text) return false;
+
+  // Direct site/store/overview question when no specific historical figure or topic terms remain
+  if (PURE_SITE_RE.test(text) && meaningfulTerms.length === 0) {
+    return true;
+  }
+
+  // Also catch explicit site-navigation/store queries even if a generic word slipped through
+  const strongStoreOrOverview =
+    /(מחיר|כמה עולה|להזמין|משלוח|עגלה|פייבוקס|פייפאל|תשלום|מי בנה את האתר|מי הקים|ארון הבגדים|שני האילנות|שני הכרכים|בין שני האילנות|האילנות באתר|how much|buy|order|shipping|cart|paybox|paypal|two charts|two trees|difference between the (?:two )?(?:charts|trees|volumes))/i;
+  if (strongStoreOrOverview.test(text) && meaningfulTerms.length <= 1) {
+    return true;
+  }
+
+  // If matched site pages exist and zero non-stopword historical terms remain
+  if (meaningfulTerms.length === 0 && matchSitePages(text).length > 0) {
+    return true;
+  }
+
+  return false;
 }
 
 module.exports = {

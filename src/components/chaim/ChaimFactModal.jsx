@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { FaBookOpen, FaRandom, FaTimes } from 'react-icons/fa';
+import { FaBookOpen, FaCommentDots, FaRandom, FaTimes } from 'react-icons/fa';
 import { api } from '../../api';
 import { CartContext } from '../../context/context';
 import { useChaim } from './ChaimContext';
@@ -231,6 +231,7 @@ const ChaimFactModal = () => {
     facts,
     isFactOpen,
     closeFact,
+    openChat,
     showAnotherFact,
   } = useChaim();
 
@@ -297,6 +298,37 @@ const ChaimFactModal = () => {
     navigate(studyLink.to);
   };
 
+  const handleAskChaimAboutFact = () => {
+    const topicTitle = currentFact.title[langKey] || currentFact.title.he;
+    const initialMessage = isHe
+      ? `אפשר לספר לי עוד על: ${topicTitle}`
+      : `Can you tell me more about: ${topicTitle}`;
+
+    let pageContextOverride = null;
+    if (studyLink?.to) {
+      const personMatch = studyLink.to.match(/^\/encyclopedia\/person\/([^/]+)$/i);
+      const catMatch = studyLink.to.match(/^\/encyclopedia\/([^/]+)$/i);
+      if (personMatch) {
+        pageContextOverride = {
+          route: studyLink.to,
+          type: 'person',
+          slug: decodeURIComponent(personMatch[1]).toLowerCase(),
+          name: studyLink.label?.[langKey] || topicTitle,
+        };
+      } else if (catMatch && catMatch[1].toLowerCase() !== 'person') {
+        pageContextOverride = {
+          route: studyLink.to,
+          type: 'category',
+          slug: decodeURIComponent(catMatch[1]).toLowerCase(),
+          name: studyLink.label?.[langKey] || topicTitle,
+        };
+      }
+    }
+
+    closeFact();
+    openChat({ initialMessage, pageContextOverride });
+  };
+
   const modalNode = (
     <div
       className="chaim-modal-backdrop chaim-fact-backdrop"
@@ -350,11 +382,25 @@ const ChaimFactModal = () => {
             <p id="chaim-fact-text" className="chaim-fact-text">
               {currentFact.text[langKey]}
             </p>
+            <p className="chaim-fact-chat-hint">
+              {isHe
+                ? 'רוצים לשאול עוד על הנושא הזה? אפשר להמשיך איתי בצ׳אט.'
+                : 'Want to ask more about this topic? You can continue with me in the chat.'}
+            </p>
           </div>
         </div>
 
         <footer className="chaim-fact-footer">
           <div className="chaim-fact-actions">
+            <button
+              type="button"
+              className="chaim-btn chaim-btn--secondary chaim-fact-action-btn chaim-fact-chat-btn"
+              onClick={handleAskChaimAboutFact}
+            >
+              <FaCommentDots aria-hidden="true" />
+              <span>{isHe ? 'שאל את חיים על הנושא' : 'Ask Chaim about this'}</span>
+            </button>
+
             {studyLink && (
               <button
                 type="button"

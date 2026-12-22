@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Header from '../../components/Header';
@@ -8,6 +8,7 @@ import CategoryCard from '../../components/encyclopedia/CategoryCard';
 import PersonCard from '../../components/encyclopedia/PersonCard';
 import Breadcrumbs from '../../components/encyclopedia/Breadcrumbs';
 import LoadingState from '../../components/encyclopedia/LoadingState';
+import { useChaim } from '../../components/chaim';
 import { CartContext } from '../../context/context';
 import { tr, useApi } from '../../api';
 
@@ -23,11 +24,18 @@ const sortPeople = (people, category, lang) => {
 const EncyclopediaCategory = () => {
   const { slug } = useParams();
   const { lang } = useContext(CartContext);
+  const { setChatEntityContext } = useChaim();
   const he = lang === 'he';
   const { data, loading, error } = useApi(`/categories/${encodeURIComponent(slug)}`);
 
   const name = data ? tr(data.category.name, lang) : '';
   const description = data ? tr(data.category.description, lang) : '';
+
+  useEffect(() => {
+    if (!data?.category) return undefined;
+    setChatEntityContext({ type: 'category', slug, name });
+    return () => setChatEntityContext(null);
+  }, [data, slug, name, setChatEntityContext]);
 
   return (
     <div className="page-wrapper">
