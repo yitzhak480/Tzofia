@@ -30,7 +30,9 @@ const MAX_MESSAGE_LEN = 400;
 const MAX_HISTORY_TURNS = 4;
 const RESPONSE_CACHE_TTL_MS = 10 * 60 * 1000;
 const RESPONSE_CACHE_MAX = 150;
-const GEMINI_TIMEOUT_MS = 22000;
+const GEMINI_TIMEOUT_MS = 15000;
+const GEMINI_RETRY_DELAY_MS = 800;
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // --- In-memory Zero-Cost Protection (per-IP hourly + global UTC daily cap) ---
 const ipHits = new Map();
@@ -459,7 +461,19 @@ async function searchArchive(terms, { lang = 'he', excludeSlug = '' } = {}) {
 }
 
 // --- Gemini API Call ---
-async function callGemini({ apiKey, model, systemInstruction, history, userPrompt }) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isTimeoutError(err) {
+  return Boolean(
+    err &&
+      (err.isTimeout ||
+        err.name === 'TimeoutError' ||
+        err.name === 'AbortError' ||
+        /timeout|aborted/i.test(String(err.message || '')))
+  );
+}
+
+async function invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const contents = [];
@@ -481,7 +495,7 @@ async function callGemini({ apiKey, model, systemInstruction, history, userPromp
     contents,
     generationConfig: {
       temperature: 0.35,
-      maxOutputTokens: 750,
+      maxOutputTokens: 2048,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -498,33 +512,49 @@ async function callGemini({ apiKey, model, systemInstruction, history, userPromp
     },
   };
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
-  });
+  let res;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    });
+  } catch (networkErr) {
+    const err = new Error(`Gemini network error: ${networkErr.message}`);
+    err.model = model;
+    err.isTimeout = isTimeoutError(networkErr);
+    err.detail = String(networkErr.message || '').trim().slice(0, 400);
+    throw err;
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
+    const trimmedBody = errText.replace(/\s+/g, ' ').trim().slice(0, 500);
     const err = new Error(`Gemini API HTTP ${res.status}`);
     err.status = res.status;
-    err.detail = errText.slice(0, 300);
+    err.model = model;
+    err.detail = trimmedBody;
     throw err;
   }
 
   const json = await res.json();
   const rawText =
     json?.candidates?.[0]?.content?.parts
-      ?.map((p) => p?.text || '')
+      ?.filter((p) => !p?.thought)
+      .map((p) => p?.text || '')
       .join('')
       .trim() || '';
 
   if (!rawText) {
-    throw new Error('Empty response from Gemini');
+    const finishReason = json?.candidates?.[0]?.finishReason || 'UNKNOWN';
+    const err = new Error(`Empty response from Gemini (finishReason=${finishReason})`);
+    err.model = model;
+    err.detail = JSON.stringify(json?.usageMetadata || {}).slice(0, 300);
+    throw err;
   }
 
   try {
@@ -546,6 +576,64 @@ async function callGemini({ apiKey, model, systemInstruction, history, userPromp
     pose: 'didYouKnow',
     grounded: true,
   };
+}
+
+function logGeminiAttemptError(attemptLabel, err) {
+  const statusPart = err.status ? `HTTP ${err.status}` : err.isTimeout ? 'TIMEOUT' : 'NETWORK';
+  const detailPart = err.detail ? ` | body=${err.detail}` : '';
+  console.error(
+    `[chaim-chat] Gemini ${attemptLabel} failed (model=${err.model || 'unknown'}, ${statusPart}): ${err.message}${detailPart}`
+  );
+}
+
+async function callGemini({ apiKey, model, fallbackModel, systemInstruction, history, userPrompt }) {
+  let lastErr;
+
+  // Attempt 1 on primary model
+  try {
+    return await invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt });
+  } catch (err) {
+    lastErr = err;
+    logGeminiAttemptError('attempt 1', err);
+  }
+
+  // Retry primary model once after ~800ms on HTTP 503 or network timeout
+  if (lastErr.status === 503 || isTimeoutError(lastErr)) {
+    await sleep(GEMINI_RETRY_DELAY_MS);
+    try {
+      return await invokeGeminiOnce({ apiKey, model, systemInstruction, history, userPrompt });
+    } catch (err) {
+      lastErr = err;
+      logGeminiAttemptError('retry', err);
+    }
+  }
+
+  // Optional fallback model once if primary still fails with 503, 429, or timeout
+  const cleanFallback = String(fallbackModel || '').trim();
+  const shouldFallback =
+    cleanFallback &&
+    cleanFallback !== model &&
+    (lastErr.status === 503 || lastErr.status === 429 || isTimeoutError(lastErr));
+
+  if (shouldFallback) {
+    console.warn(
+      `[chaim-chat] Falling back from ${model} to ${cleanFallback} after ${lastErr.status || 'timeout'}`
+    );
+    try {
+      return await invokeGeminiOnce({
+        apiKey,
+        model: cleanFallback,
+        systemInstruction,
+        history,
+        userPrompt,
+      });
+    } catch (err) {
+      lastErr = err;
+      logGeminiAttemptError('fallback', err);
+    }
+  }
+
+  throw lastErr;
 }
 
 // --- Sanitization ---
@@ -717,12 +805,14 @@ router.post('/', async (req, res) => {
     .join('\n');
 
   const systemInstruction = buildChaimSystemInstruction({ lang, outfit });
-  const model = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  const model = String(process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim();
+  const fallbackModel = String(process.env.GEMINI_FALLBACK_MODEL || '').trim();
 
   try {
     const result = await callGemini({
       apiKey,
       model,
+      fallbackModel,
       systemInstruction,
       history,
       userPrompt,
@@ -803,7 +893,9 @@ router.post('/', async (req, res) => {
 
     return res.json(payload);
   } catch (err) {
-    console.error('[chaim-chat] Gemini error:', err.message);
+    if (!err.model) {
+      console.error('[chaim-chat] Gemini error:', err.message, err.detail ? `| body=${err.detail}` : '');
+    }
     if (err.status === 429) {
       return res.status(429).json({
         code: 'UPSTREAM_RATE_LIMIT',
